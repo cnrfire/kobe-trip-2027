@@ -708,6 +708,23 @@
     }
     .legend-row:last-child { margin-bottom: 0; }
 
+    .legend-toggle-btn {
+      display: none;
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      z-index: 501;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16);
+      cursor: pointer;
+    }
+
     .custom-pin {
       display: flex;
       align-items: center;
@@ -761,12 +778,21 @@
         height: 44vh;
         min-height: 300px;
       }
+      .legend-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
       .map-legend {
-        font-size: 0.66rem;
-        padding: 6px 9px;
-        bottom: 8px;
-        right: 8px;
-        max-width: 215px;
+        display: none;
+        font-size: 0.68rem;
+        padding: 8px 10px;
+        bottom: 46px;
+        right: 10px;
+        max-width: 230px;
+      }
+      .map-legend.open {
+        display: block;
       }
       .sidebar { width: 100%; border-right: none; border-top: 1px solid var(--border); overflow-y: visible; padding: 12px; }
     }
@@ -775,7 +801,7 @@
 <body>
   <header>
     <div class="title-area">
-      <h1>🇯🇵 고베 4박 5일 여행 지도 & 일정표 <span class="version-badge">v1.1 · 12.21 12:13 업데이트</span></h1>
+      <h1>🇯🇵 고베 4박 5일 여행 지도 & 일정표 <span class="version-badge">v1.2 · 12.21 12:15 업데이트</span></h1>
       <div class="subtitle">2027.02.27(토) 14:30 고베공항 도착 ~ 03.03(수) 11:10 고베공항 출국</div>
     </div>
     <div class="hotel-pills">
@@ -817,7 +843,8 @@
     <aside class="sidebar" id="sidebar"></aside>
     <main class="map-wrapper">
       <div id="map"></div>
-      <div class="map-legend">
+      <button class="legend-toggle-btn" id="legendToggleBtn" onclick="toggleLegend()">🗺️ 범례 보기</button>
+      <div class="map-legend" id="mapLegend">
         <div class="legend-row"><span>🏨</span> 숙소 (2곳) · <span>🍽️</span> 지역주민 맛집</div>
         <div class="legend-row" style="font-size:0.7rem;color:#64748b;">━━ 대중교통·차량 실제경로 / ┈┈ 도보 경로</div>
         <div class="legend-row"><span class="dot" style="background:var(--day1)"></span> 1일차: 공항 → 메리켄 파크/하버랜드</div>
@@ -1827,6 +1854,13 @@
       document.getElementById('taxModal').classList.toggle('open', open);
     };
 
+    window.toggleLegend = function() {
+      const legend = document.getElementById('mapLegend');
+      const btn = document.getElementById('legendToggleBtn');
+      const isOpen = legend.classList.toggle('open');
+      btn.textContent = isOpen ? '🗺️ 범례 닫기 ✕' : '🗺️ 범례 보기';
+    };
+
     window.addEventListener('resize', () => map.invalidateSize());
     setTimeout(() => map.invalidateSize(), 250);
 
@@ -1909,6 +1943,13 @@
 
     window.toggleTaxModal = function(open) {
       document.getElementById('taxModal').classList.toggle('open', open);
+    };
+
+    window.toggleLegend = function() {
+      const legend = document.getElementById('mapLegend');
+      const btn = document.getElementById('legendToggleBtn');
+      const isOpen = legend.classList.toggle('open');
+      btn.textContent = isOpen ? '🗺️ 범례 닫기 ✕' : '🗺️ 범례 보기';
     };
 
     window.addEventListener('resize', () => map.invalidateSize());
