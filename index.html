@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>고베 4박 5일 여행 일정 & 지도 (2027.02.27 ~ 03.03)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --day1: #2563eb;
+      --day2: #0d9488;
+      --day3: #d97706;
+      --day4: #7c3aed;
+      --day5: #e11d48;
+      --hotel: #0f172a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 10;
+    }
+
+    .title-area h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-area .subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .hotel-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hotel-pill {
+      font-size: 0.78rem;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hotel-pill:hover {
+      background: #e2e8f0;
+    }
+
+    .tax-pill {
+      font-size: 0.78rem;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      border-radius: 999px;
+      padding: 5px 12px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tax-pill:hover {
+      background: #fde68a;
+    }
+
+    .blog-pill {
+      font-size: 0.78rem;
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      color: #065f46;
+      border-radius: 999px;
+      padding: 5px 12px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .blog-pill:hover {
+      background: #d1fae5;
+    }
+
+    .blog-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .blog-filter-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .blog-filter-btn.active {
+      background: #065f46;
+      color: #fff;
+      border-color: #065f46;
+    }
+
+    .blog-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .blog-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--text);
+      background: #fff;
+      transition: all 0.15s ease;
+    }
+
+    .blog-item:hover {
+      background: #f0fdf4;
+      border-color: #6ee7b7;
+    }
+
+    .blog-item-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .blog-item-cat {
+      display: inline-block;
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: #ecfdf5;
+      color: #047857;
+      margin-bottom: 3px;
+    }
+
+    .tax-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .tax-modal-backdrop.open {
+      display: flex;
+    }
+
+    .tax-modal {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 20px 22px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    }
+
+    .tax-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .tax-modal-header h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .tax-close {
+      border: none;
+      background: #f1f5f9;
+      color: #334155;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 1rem;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .tax-close:hover { background: #e2e8f0; }
+
+    .tax-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 0.83rem;
+      line-height: 1.55;
+    }
+
+    .tax-box h3 {
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+      color: #0f172a;
+    }
+
+    .tax-box ul {
+      padding-left: 18px;
+      color: #334155;
+    }
+
+    .tax-box li { margin-bottom: 4px; }
+
+    .tax-alert {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #78350f;
+    }
+
+    .day-tabs {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 20px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      z-index: 10;
+    }
+
+    .day-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .day-tab:hover { background: #f8fafc; }
+
+    .day-tab.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    .cat-tabs {
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      padding: 6px 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      z-index: 10;
+    }
+
+    .cat-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      margin-right: 2px;
+    }
+
+    .cat-tab {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 4px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .cat-tab:hover { background: #f1f5f9; }
+
+    .cat-tab.active {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .main-container {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    .sidebar {
+      width: 430px;
+      max-width: 100%;
+      background: var(--bg);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .day-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .day-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      background: #fafbfc;
+    }
+
+    .day-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .day-badge {
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .day-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .day-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .stop-list {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stop-card {
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 10px 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .stop-card:hover {
+      background: #f8fafc;
+      border-color: var(--border);
+    }
+
+    .stop-card.active {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+
+    .stop-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .stop-content { flex: 1; min-width: 0; }
+
+    .stop-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .stop-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stop-time {
+      font-size: 0.73rem;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .stop-desc {
+      font-size: 0.79rem;
+      color: #475569;
+      margin-top: 3px;
+      line-height: 1.45;
+    }
+
+    .stop-tag {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .stop-card.food-card {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .stop-card.food-card:hover {
+      background: #fef3c7;
+      border-color: #fcd34d;
+    }
+
+    .stop-card.food-card.active {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+
+    .stop-tag.food-tag {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .stop-thumb {
+      width: 74px;
+      height: 74px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #e2e8f0;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .popup-img {
+      width: 100%;
+      height: 115px;
+      object-fit: cover;
+      border-radius: 7px;
+      margin-bottom: 7px;
+      display: block;
+    }
+
+    .transit-step {
+      margin: 2px 0 2px 21px;
+      padding: 5px 0 5px 14px;
+      border-left: 2px dashed #cbd5e1;
+      display: flex;
+      align-items: center;
+    }
+
+    .transit-pill {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      color: #475569;
+    }
+
+    .transit-mode {
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .transit-fare {
+      font-weight: 700;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+    }
+
+    .stop-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .stop-badges .stop-tag {
+      margin-top: 0;
+    }
+
+    .cost-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: #ecfdf5;
+      color: #047857;
+      font-weight: 700;
+    }
+
+    .budget-summary {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      border-radius: 12px;
+      padding: 13px 14px;
+      flex-shrink: 0;
+    }
+
+    .budget-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .budget-title {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .budget-total {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #34d399;
+    }
+
+    .budget-krw {
+      font-size: 0.76rem;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .budget-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      font-size: 0.74rem;
+    }
+
+    .budget-cell {
+      background: rgba(255,255,255,0.07);
+      border-radius: 7px;
+      padding: 6px 8px;
+    }
+
+    .budget-cell span {
+      display: block;
+      color: #94a3b8;
+      font-size: 0.68rem;
+    }
+
+    .budget-cell strong {
+      color: #f8fafc;
+      font-size: 0.78rem;
+    }
+
+    .day-cost {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #047857;
+      background: #ecfdf5;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .map-wrapper {
+      flex: 1;
+      position: relative;
+      min-height: 300px;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+    }
+
+    .map-legend {
+      position: absolute;
+      bottom: 18px;
+      right: 14px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      z-index: 500;
+      font-size: 0.75rem;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 4px;
+    }
+    .legend-row:last-child { margin-bottom: 0; }
+
+    .custom-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: #fff;
+      font-weight: 700;
+      font-size: 11px;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
+    .hotel-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 13px;
+      border: 2px solid #fff;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+    }
+
+    .leaflet-popup-content {
+      font-family: 'Noto Sans KR', sans-serif;
+      margin: 10px 12px;
+      line-height: 1.45;
+    }
+
+    .popup-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 3px; }
+    .popup-meta { font-size: 0.76rem; color: #64748b; margin-bottom: 5px; }
+    .popup-desc { font-size: 0.8rem; color: #334155; }
+
+    @media (max-width: 900px) {
+      body { height: auto; overflow: auto; }
+      .main-container { flex-direction: column-reverse; }
+      .map-wrapper { height: 48vh; min-height: 320px; position: sticky; top: 0; z-index: 5; }
+      .sidebar { width: 100%; border-right: none; border-top: 1px solid var(--border); overflow-y: visible; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-area">
+      <h1>🇯🇵 고베 4박 5일 여행 지도 & 일정표</h1>
+      <div class="subtitle">2027.02.27(토) 14:30 고베공항 도착 ~ 03.03(수) 11:10 고베공항 출국</div>
+    </div>
+    <div class="hotel-pills">
+      <button class="hotel-pill" onclick="focusHotel('hotel1')">
+        🏨 <strong>1~2박</strong> 메리켄 파크 오리엔탈
+      </button>
+      <button class="hotel-pill" onclick="focusHotel('hotel2')">
+        🏨 <strong>3~4박</strong> 더 로얄 파크 캔버스 산노미야
+      </button>
+      <button class="tax-pill" onclick="toggleTaxModal(true)">
+        🧾 새 일본 면세 가이드 (2026.11~)
+      </button>
+      <button class="blog-pill" onclick="toggleBlogModal(true)">
+        📚 고베 블로그 글 모음
+      </button>
+    </div>
+  </header>
+
+  <nav class="day-tabs" id="dayTabs">
+    <button class="day-tab active" data-day="all">전체 일정</button>
+    <button class="day-tab" data-day="1"><span class="dot" style="background:var(--day1)"></span>1일차 (2/27 토)</button>
+    <button class="day-tab" data-day="2"><span class="dot" style="background:var(--day2)"></span>2일차 (2/28 일)</button>
+    <button class="day-tab" data-day="3"><span class="dot" style="background:var(--day3)"></span>3일차 (3/1 월)</button>
+    <button class="day-tab" data-day="4"><span class="dot" style="background:var(--day4)"></span>4일차 (3/2 화)</button>
+    <button class="day-tab" data-day="5"><span class="dot" style="background:var(--day5)"></span>5일차 (3/3 수)</button>
+  </nav>
+
+  <div class="cat-tabs" id="catTabs">
+    <span class="cat-label">분류:</span>
+    <button class="cat-tab active" data-cat="all">전체 보기</button>
+    <button class="cat-tab" data-cat="food">🍽️ 먹거리·맛집만</button>
+    <button class="cat-tab" data-cat="art">🎨 미술관·전시만</button>
+    <button class="cat-tab" data-cat="shop">🛍️ 잡화·쇼핑만</button>
+    <button class="cat-tab" data-cat="activity">📸 볼거리·관광만</button>
+    <button class="cat-tab" data-cat="transport">🏨 숙소·이동만</button>
+  </div>
+
+  <div class="main-container">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="map-wrapper">
+      <div id="map"></div>
+      <div class="map-legend">
+        <div class="legend-row"><span>🏨</span> 숙소 (2곳) · <span>🍽️</span> 지역주민 맛집</div>
+        <div class="legend-row" style="font-size:0.7rem;color:#64748b;">━━ 대중교통·차량 실제경로 / ┈┈ 도보 경로</div>
+        <div class="legend-row"><span class="dot" style="background:var(--day1)"></span> 1일차: 공항 → 메리켄 파크/하버랜드</div>
+        <div class="legend-row"><span class="dot" style="background:var(--day2)"></span> 2일차: 모토마치 → 마야산/아카시</div>
+        <div class="legend-row"><span class="dot" style="background:var(--day3)"></span> 3일차: 산노미야 → 기타노 → 아리마 온천</div>
+        <div class="legend-row"><span class="dot" style="background:var(--day4)"></span> 4일차: 나다 사케 / 허브원 / 히메지</div>
+        <div class="legend-row"><span class="dot" style="background:var(--day5)"></span> 5일차: 산노미야 → 고베공항</div>
+      </div>
+    </main>
+  </div>
+
+  <div class="tax-modal-backdrop" id="taxModal" onclick="if(event.target===this) toggleTaxModal(false)">
+    <div class="tax-modal">
+      <div class="tax-modal-header">
+        <h2>🧾 2026년 11월~ 일본 새 면세제도 (공항 환급제) 안내</h2>
+        <button class="tax-close" onclick="toggleTaxModal(false)">✕</button>
+      </div>
+      <div class="tax-box tax-alert">
+        <h3>💡 핵심 변경점: "매장 즉시 면세 → 출국 시 공항 환급"</h3>
+        <ul>
+          <li><strong>2026년 11월 1일</strong>부터 매장에서 세금을 바로 빼주지 않고, <strong>일단 소비세 포함(세금 포함) 가격으로 결제</strong>한 뒤 출국 시 공항에서 세금을 돌려받는 <strong>리펀드(환급) 방식</strong>으로 전면 전환되었습니다.</li>
+          <li><strong>좋아진 점:</strong> 기존에 불편했던 <strong>소모품(과자·화장품) 밀봉 봉투 포장 의무</strong>, <strong>1일 50만 엔 한도</strong>, <strong>일반/소모품 구분</strong>이 모두 폐지되었습니다!</li>
+        </ul>
+      </div>
+      <div class="tax-box">
+        <h3>🛍️ 1. 고베 시내 쇼핑할 때</h3>
+        <ul>
+          <li>결제 전 <strong>여권 실물</strong>을 제시하고 면세 구매 등록(환급받을 신용카드·수단 등록)을 진행합니다.</li>
+          <li>세금 포함 금액으로 결제하며, 구매일로부터 <strong>90일 이내</strong>에 출국해야 환급됩니다.</li>
+          <li>우체국 등을 통한 <strong>해외 별송은 불가</strong>하므로 반드시 본인이 직접 들고 출국해야 합니다.</li>
+        </ul>
+      </div>
+      <div class="tax-box">
+        <h3>🛫 2. 출국 당일 (3/3 수 · 고베공항) 환급 절차</h3>
+        <ul>
+          <li><strong>수하물 부치기 전 권장:</strong> 세관 실물 검사 대상이 될 수 있으므로, 위탁 수하물을 부치기 전에 공항 내 <strong>면세 수속 단말기(키오스크)</strong>에 여권을 스캔합니다.</li>
+          <li><strong>판정 결과 확인:</strong>
+            <br/>• <strong>그린 판정(검사 불필요):</strong> 바로 수속 완료!
+            <br/>• <strong>레드 판정(검사 필요):</strong> 세관 검사대에서 구매한 면세품 실물을 제시해 확인받습니다.
+          </li>
+          <li><strong>환급 입금:</strong> 출국 확인 완료 후 등록한 카드/계좌 등으로 소비세 상당액이 환급됩니다.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="tax-modal-backdrop" id="blogModal" onclick="if(event.target===this) toggleBlogModal(false)">
+    <div class="tax-modal" style="max-width:640px;">
+      <div class="tax-modal-header">
+        <div>
+          <h2>📚 고베 여행 추천 블로그 글 모음</h2>
+          <div style="font-size:0.75rem;color:#64748b;margin-top:2px;">
+            출처: <a href="https://m.blog.naver.com/PostList.naver?blogId=gokansai&categoryNo=33&logCode=0&tab=1" target="_blank" rel="noopener noreferrer" style="color:#047857;font-weight:600;">고칸사이 네이버 블로그 (고베 카테고리) ↗</a>
+          </div>
+        </div>
+        <button class="tax-close" onclick="toggleBlogModal(false)">✕</button>
+      </div>
+      <div class="blog-filter-row" id="blogFilterRow">
+        <button class="blog-filter-btn active" data-bcat="all">전체 (22)</button>
+        <button class="blog-filter-btn" data-bcat="course">코스·야경</button>
+        <button class="blog-filter-btn" data-bcat="food">맛집·카페</button>
+        <button class="blog-filter-btn" data-bcat="art">미술관·전시</button>
+        <button class="blog-filter-btn" data-bcat="shop">잡화·쇼핑</button>
+        <button class="blog-filter-btn" data-bcat="transit">교통</button>
+      </div>
+      <div class="blog-list" id="blogList"></div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    const DAY_COLORS = {
+      1: '#2563eb',
+      2: '#0d9488',
+      3: '#d97706',
+      4: '#7c3aed',
+      5: '#e11d48'
+    };
+
+    const HOTELS = {
+      hotel1: {
+        id: 'hotel1',
+        name: '고베 메리켄 파크 오리엔탈 호텔',
+        stay: '2/27(토) ~ 3/1(월) · 2박',
+        lat: 34.6796,
+        lng: 135.1886,
+        desc: '고베항 중돌제에 위치한 오션뷰 호텔. 산노미야역(민트고베 앞) 무료 셔틀버스 운행.'
+      },
+      hotel2: {
+        id: 'hotel2',
+        name: '더 로얄 파크 캔버스 고베 산노미야',
+        stay: '3/1(월) ~ 3/3(수) · 2박',
+        lat: 34.6946,
+        lng: 135.1915,
+        desc: '산노미야역·이쿠타 신사 바로 옆. 아리마 온천, 근교, 공항 이동에 최적화된 위치.'
+      }
+    };
+
+    const ITINERARY = [
+      {
+        day: 1,
+        title: '1일차 · 2월 27일 (토)',
+        theme: '고베 도착 & 항구 야경 · 간식 · 노포 경양식',
+        dayCost: '약 ¥4,640',
+        stops: [
+          {
+            id: 'd1-1',
+            name: '고베공항 (UKB)',
+            time: '14:30 도착',
+            lat: 34.6328,
+            lng: 135.2239,
+            cost: '교통 ¥340',
+            costYen: 340,
+            cat: 'transport',
+            tag: '입국 · 포트라이너 탑승',
+            desc: '입국 수속 후 포트라이너를 타고 산노미야역으로 이동합니다 (약 18분).'
+          },
+          {
+            id: 'd1-2',
+            name: '메리켄 파크 오리엔탈 호텔',
+            time: '16:00 체크인',
+            lat: 34.6796,
+            lng: 135.1886,
+            cost: '셔틀 무료',
+            costYen: 0,
+            cat: 'transport',
+            tag: '숙소 체크인 (2박)',
+            desc: '산노미야역(민트 고베 1층) 무료 셔틀버스 또는 택시(약 ¥1,000)로 이동해 체크인합니다.'
+          },
+          {
+            id: 'd1-2b',
+            name: '아토아 (AQUARIUM×ART átoa)',
+            time: '16:30 전시 (선택)',
+            lat: 34.6836,
+            lng: 135.1903,
+            cost: '선택 시 ¥2,600',
+            costYen: 0,
+            cat: 'art',
+            tag: '🎨 디지털 아트 · 수족관 전시',
+            desc: '고베 포트 뮤지엄 내 극장형 아트 수족관! 빛·소리·영상이 어우러진 몽환적인 전시를 감상할 수 있습니다 (연중무휴, ~19:00).'
+          },
+          {
+            id: 'd1-3',
+            name: '고베 포트타워 & 메리켄 파크',
+            time: '17:30',
+            lat: 34.6826,
+            lng: 135.1867,
+            cost: '전망대 ¥1,000',
+            costYen: 1000,
+            cat: 'activity',
+            tag: '도보 · 포토스팟',
+            desc: '호텔 바로 앞 BE KOBE 조형물과 포트타워 전망대에서 일몰과 항구 야경을 감상합니다.'
+          },
+          {
+            id: 'd1-4',
+            name: '고베 하버랜드 (umie · 모자이크)',
+            time: '18:10 산책',
+            lat: 34.6788,
+            lng: 135.1837,
+            cost: '산책 무료',
+            costYen: 0,
+            cat: 'activity',
+            tag: '관람차 야경 · 쇼핑',
+            desc: '바닷가 데크와 관람차 야경을 구경하며 모자이크 내부 디저트 숍으로 이동합니다.'
+          },
+          {
+            id: 'd1-4b',
+            isFood: true,
+            name: '칸논야 · 고베 프랑츠 (모자이크 간식)',
+            time: '18:40 간식',
+            lat: 34.6789,
+            lng: 135.1841,
+            cost: '간식 약 ¥800',
+            costYen: 800,
+            cat: 'food',
+            tag: '🍮 고베 대표 디저트 · 치즈케이크/푸딩',
+            desc: '1975년 모토마치에서 시작된 칸논야의 따뜻한 덴마크 치즈케이크(1F)나 고베 프랑츠의 항아리 푸딩(2F)으로 저녁 전 출출함을 달래보세요!'
+          },
+          {
+            id: 'd1-5',
+            isFood: true,
+            name: '그릴 잇페이 모토마치점 (グリル一平)',
+            time: '19:30 저녁',
+            lat: 34.6886,
+            lng: 135.1886,
+            cost: '식사 약 ¥2,500',
+            costYen: 2500,
+            cat: 'food',
+            tag: '🍽️ 현지인 노포 맛집 · 요쇼쿠',
+            desc: '1952년 창업한 고베 대표 경양식(요쇼쿠) 노포! 진한 데미글라스 소스의 비프카츠와 얇은 지단 오므라이스가 시그니처입니다 (토 17:00~20:30, 수요일 휴무).'
+          }
+        ]
+      },
+      {
+        day: 2,
+        title: '2일차 · 2월 28일 (일)',
+        theme: '조식 · 로컬 미식 · 박물관 & 야경',
+        dayCost: '약 ¥9,400',
+        stops: [
+          {
+            id: 'd2-0',
+            isFood: true,
+            name: '메리켄 파크 오리엔탈 호텔 조식 (ALL FLAGS)',
+            time: '08:30 아침',
+            lat: 34.6796,
+            lng: 135.1886,
+            cost: '조식 약 ¥3,500',
+            costYen: 3500,
+            cat: 'food',
+            tag: '🥐 오션뷰 호텔 조식 뷔페',
+            desc: '고베항 바다를 바라보며 즐기는 호텔 조식 뷔페! (조식 미포함 시 모토마치·하버랜드 카페 모닝 약 ¥1,000으로 대체 가능)'
+          },
+          {
+            id: 'd2-1',
+            isFood: true,
+            name: '로쇼키 (老祥記 · 난킨마치)',
+            time: '10:30 간식',
+            lat: 34.6881,
+            lng: 135.1882,
+            cost: '간식 약 ¥600',
+            costYen: 600,
+            cat: 'food',
+            tag: '🍽️ 현지인 줄 서는 원조 부타만',
+            desc: '고베 차이나타운에서 현지인들이 줄 서서 먹는 원조 고기만두(부타만) 맛집. 육즙 가득한 한 입 크기 만두가 일품입니다 (일요일 영업, 월요일 휴무).'
+          },
+          {
+            id: 'd2-2',
+            isFood: true,
+            name: '효탄 모토마치점 (ぎょうざの店 ひょうたん)',
+            time: '12:00 점심',
+            lat: 34.6890,
+            lng: 135.1890,
+            cost: '식사 약 ¥1,500',
+            costYen: 1500,
+            cat: 'food',
+            tag: '🍽️ 현지인 성지 · 미소다레 교자',
+            desc: '1957년 창업! 간장이 아닌 고베식 특제 된장소스(미소다레)에 찍어 먹는 바삭한 군만두가 유명한 고베 시민들의 소울푸드입니다.'
+          },
+          {
+            id: 'd2-2b',
+            isFood: true,
+            name: '모리야 상점 모토마치 본점 (森谷商店)',
+            time: '13:00 길거리 간식',
+            lat: 34.6894,
+            lng: 135.1886,
+            cost: '고로케 약 ¥300',
+            costYen: 300,
+            cat: 'food',
+            tag: '🥐 고베규 정육점 · 줄 서는 고로케',
+            desc: '고베규 정육점이 직접 튀겨주는 고베 최고의 인기 고로케 & 민치카츠! 갓 튀긴 바삭한 고로케를 꼭 맛보세요 (10:30~19:30).'
+          },
+          {
+            id: 'd2-3',
+            name: '모토마치 상점가 & 구 거류지',
+            time: '13:30 산책/카페',
+            lat: 34.6889,
+            lng: 135.1912,
+            cost: '카페 약 ¥1,200',
+            costYen: 1200,
+            cat: 'food',
+            tag: '유럽풍 거리 · 베이커리',
+            desc: '고풍스러운 유럽풍 석조 건물 거리와 로컬 베이커리·카페에서 여유롭게 티타임을 즐깁니다.'
+          },
+          {
+            id: 'd2-3b',
+            name: '고베시립박물관 (神戸市立博物館)',
+            time: '14:30 전시 관람',
+            lat: 34.6874,
+            lng: 135.1931,
+            cost: '상설전 ¥300',
+            costYen: 300,
+            cat: 'art',
+            tag: '🎨 역사·난반미술 전시 (월 휴관)',
+            desc: '구 거류지의 웅장한 신고전주의 건물! 1층 고베 역사실은 무료, 2층 상설전은 ¥300입니다 (일요일 정상 개관, 월요일 휴관).'
+          },
+          {
+            id: 'd2-3c',
+            name: '사카에마치·오토나카도리 잡화 거리 (lotta 등)',
+            time: '15:40 잡화점 투어',
+            lat: 34.6868,
+            lng: 135.1869,
+            cost: '구경 무료 (쇼핑 별도)',
+            costYen: 0,
+            cat: 'shop',
+            tag: '🛍️ 북유럽 빈티지·감성 잡화 거리',
+            desc: '레트로 빌딩마다 북유럽 식기(lotta)·앤티크·문구·수공예 잡화점이 숨어 있는 고베 최고의 감성 잡화 거리입니다.'
+          },
+          {
+            id: 'd2-4',
+            name: '마야산 기쿠세이다이 (추천)',
+            time: '17:00 일몰~야경',
+            lat: 34.7327,
+            lng: 135.2063,
+            cost: '왕복·버스 약 ¥2,000',
+            costYen: 2000,
+            cat: 'transport',
+            tag: '일본 3대 야경 · 케이블카/로프웨이',
+            desc: '주말 야간 운행을 이용해 고베·오사카 만이 한눈에 펼쳐지는 1,000만 불의 야경을 감상합니다.'
+          },
+          {
+            id: 'd2-5',
+            name: '마이코 공원 & 아카시 해협 대교 (대안)',
+            time: '오후 선택 코스',
+            lat: 34.6323,
+            lng: 135.0343,
+            cost: '대안 시 약 ¥1,100',
+            costYen: 0,
+            cat: 'activity',
+            tag: '선택 옵션 · 바다 산책',
+            desc: '마야산 대신 바다 전망 선택 시 JR 왕복(약 ¥800) + 해상 프롬나드(¥300)로 이용 가능합니다.'
+          }
+        ]
+      },
+      {
+        day: 3,
+        title: '3일차 · 3월 1일 (월)',
+        theme: '숙소 이동 · 킷사텐 & 아리마 온천 · 고베규',
+        dayCost: '약 ¥19,300',
+        stops: [
+          {
+            id: 'd3-1',
+            name: '더 로얄 파크 캔버스 산노미야',
+            time: '09:30 짐 보관',
+            lat: 34.6946,
+            lng: 135.1915,
+            cost: '택시 약 ¥1,000',
+            costYen: 1000,
+            cat: 'transport',
+            tag: '숙소 이동 (2박)',
+            desc: '오리엔탈 호텔 체크아웃 후 무료 셔틀 또는 택시(약 ¥1,000)로 산노미야로 이동해 짐을 맡깁니다.'
+          },
+          {
+            id: 'd3-2',
+            name: '이쿠타 신사',
+            time: '10:00',
+            lat: 34.6957,
+            lng: 135.1906,
+            cost: '참배 무료',
+            costYen: 0,
+            cat: 'activity',
+            tag: '도보 2분',
+            desc: '숙소 바로 옆에 위치한 고베 대표 신사로, 인연과 행운을 기원하는 도심 속 숲길입니다.'
+          },
+          {
+            id: 'd3-3',
+            isFood: true,
+            name: '고베 니시무라 커피점 나카야마테 본점',
+            time: '10:30 아침(모닝)',
+            lat: 34.6968,
+            lng: 135.1903,
+            cost: '모닝 약 ¥1,300',
+            costYen: 1300,
+            cat: 'food',
+            tag: '🥐 현지인 노포 킷사텐 모닝',
+            desc: '1948년 창업한 고베 클래식 카페의 대명사! 토스트·샐러드·과일·융드립 커피 모닝 세트로 든든하게 아침을 시작합니다 (3/1 정상 영업).'
+          },
+          {
+            id: 'd3-4',
+            name: '기타노 이진칸 거리',
+            time: '11:40 산책',
+            lat: 34.7014,
+            lng: 135.1897,
+            cost: '입장 시 약 ¥500',
+            costYen: 500,
+            cat: 'activity',
+            tag: '서양식 근대 건축',
+            desc: '풍향계의 집, 스타벅스 기타노이진칸점 등 이국적인 언덕 마을을 산책합니다 (거리 산책 무료).'
+          },
+          {
+            id: 'd3-4b',
+            isFood: true,
+            name: '우나기 요다이메 키쿠카와 산노미야 (장어덮밥)',
+            time: '12:40 점심 (선택)',
+            lat: 34.6942,
+            lng: 135.1955,
+            cost: '선택 시 약 ¥4,500',
+            costYen: 0,
+            cat: 'food',
+            tag: '🍽️ 장어덮밥 · 통장어 히츠마부시',
+            desc: '1932년 창업 장어 도매상이 운영하는 인기 장어덮밥집! 겉바속촉 통장어 덮밥(잇폰우나기)과 히츠마부시가 명물입니다.'
+          },
+          {
+            id: 'd3-4c',
+            name: '토아로드·토아웨스트 잡화 거리 (ViVO,VA 등)',
+            time: '13:15 잡화점 (선택)',
+            lat: 34.6915,
+            lng: 135.1897,
+            cost: '구경 무료 (쇼핑 별도)',
+            costYen: 0,
+            cat: 'shop',
+            tag: '🛍️ 생활소품·그릇·문구 셀렉트숍',
+            desc: '세련된 그릇·문구·생활소품 셀렉트숍(ViVO,VA)과 아기자기한 편집숍들이 모여 있는 고베 대표 산책 코스입니다.'
+          },
+          {
+            id: 'd3-5',
+            name: '아리마 온천 (금천·은천)',
+            time: '14:00 ~ 18:30',
+            lat: 34.7977,
+            lng: 135.2477,
+            cost: '교통·온천 약 ¥4,500',
+            costYen: 4500,
+            cat: 'activity',
+            tag: '당일치기 온천 · 버스 35분',
+            desc: '왕복 버스(¥1,560) + 온천 입욕(킨노유 ¥800 ~ 타이코노유 ¥2,600) + 탄산센베이 간식 포함 예산입니다.'
+          },
+          {
+            id: 'd3-6',
+            isFood: true,
+            name: '고베규 이시다 본점 (神戸牛 石田)',
+            time: '19:30 저녁',
+            lat: 34.6961,
+            lng: 135.1922,
+            cost: '식사 약 ¥12,000',
+            costYen: 12000,
+            cat: 'food',
+            tag: '🍽️ 고베규 철판구이 (예약 권장)',
+            desc: '현지 미식가들도 인정하는 고베규 철판구이 전문점. 코스에 따라 1인 ¥8,000~¥15,000 수준입니다.'
+          }
+        ]
+      },
+      {
+        day: 4,
+        title: '4일차 · 3월 2일 (화)',
+        theme: '노포 베이커리 조식 · 근교/로컬 미식',
+        dayCost: '약 ¥6,900',
+        stops: [
+          {
+            id: 'd4-0',
+            isFood: true,
+            name: '이스즈 베이커리 본점 (イスズベーカリー)',
+            time: '08:30 아침',
+            lat: 34.6967,
+            lng: 135.1939,
+            cost: '빵·커피 약 ¥800',
+            costYen: 800,
+            cat: 'food',
+            tag: '🥐 현지인 소울 베이커리 (8시 오픈)',
+            desc: '1946년 창업, 연중무휴! 고베 시민들이 아침마다 들르는 로컬 빵집에서 갓 구운 카레빵·트레론·샌드위치로 가볍게 아침을 먹고 출발합니다.'
+          },
+          {
+            id: 'd4-1',
+            name: '히메지성 & 고코엔 (옵션 A)',
+            time: '09:30 ~ 14:30',
+            lat: 34.8394,
+            lng: 134.6939,
+            cost: '교통·입장 약 ¥3,000',
+            costYen: 3000,
+            cat: 'activity',
+            tag: 'JR 신쾌속 40분 · 세계문화유산',
+            desc: 'JR 왕복(¥1,980) + 히메지성·고코엔 통합권(¥1,050) 기준입니다.'
+          },
+          {
+            id: 'd4-2',
+            name: '나다 고고 사케 양조장 (옵션 B)',
+            time: '10:30',
+            lat: 34.7073,
+            lng: 135.2602,
+            cost: '대안 시 약 ¥1,000',
+            costYen: 0,
+            cat: 'activity',
+            tag: '고베 로컬 · 시음 투어',
+            desc: '히메지 대신 고베 로컬 코스 선택 시 전철 왕복(약 ¥500) + 유료 시음(¥500, 무료 박물관도 다수).'
+          },
+          {
+            id: 'd4-2b',
+            name: '효고현립미술관 (兵庫県立美術館 · 안도 다다오)',
+            time: '11:30 미술관 (옵션)',
+            lat: 34.6994,
+            lng: 135.2179,
+            cost: '상설전 ¥550',
+            costYen: 0,
+            cat: 'art',
+            tag: '🎨 안도 다다오 건축 · 현대미술 (월 휴관)',
+            desc: '세계적 건축가 안도 다다오가 설계한 바다 앞 미술관! 원형 계단과 야외 초록 사과 조형물이 명소입니다 (화요일 정상 개관).'
+          },
+          {
+            id: 'd4-3',
+            isFood: true,
+            name: '카츠동 요시베이 산노미야 본점 (吉兵衛)',
+            time: '13:30 점심',
+            lat: 34.6922,
+            lng: 135.1930,
+            cost: '식사 약 ¥1,000',
+            costYen: 1000,
+            cat: 'food',
+            tag: '🍽️ 현지인 직장인 줄 서는 가츠동',
+            desc: '1979년 창업! 산노미야 센터플라자 지하의 전설적인 가츠동 맛집입니다 (10:30~19:30).'
+          },
+          {
+            id: 'd4-3b',
+            isFood: true,
+            name: '우오세이 소혼텐 (うを勢 総本店 · 초밥)',
+            time: '13:30 점심 대안',
+            lat: 34.6939,
+            lng: 135.1937,
+            cost: '선택 시 약 ¥2,500',
+            costYen: 0,
+            cat: 'food',
+            tag: '🍽️ 현지인 줄 서는 노포 초밥',
+            desc: '두툼한 회(네타)와 뛰어난 가성비로 산노미야 현지인들이 사랑하는 대표 스시집입니다 (화요일 정상 영업, 수요일 휴무).'
+          },
+          {
+            id: 'd4-3c',
+            name: '다케나카 목수 도구 박물관 (竹中大工道具館)',
+            time: '14:30 전시 (선택)',
+            lat: 34.7051,
+            lng: 135.1945,
+            cost: '선택 시 ¥1,000',
+            costYen: 0,
+            cat: 'art',
+            tag: '🎨 일본 목조 건축 · 장인 전시 (월 휴관)',
+            desc: '신코베역 바로 옆! 일본 전통 목조 건축과 목수 도구를 아름다운 공간에서 체험할 수 있는 인기 박물관입니다 (화요일 정상 개관).'
+          },
+          {
+            id: 'd4-4',
+            name: '고베 누노비키 허브원 (선택)',
+            time: '15:00',
+            lat: 34.7124,
+            lng: 135.1915,
+            cost: '선택 시 ¥2,000',
+            costYen: 0,
+            cat: 'activity',
+            tag: '로프웨이 · 시내 전망',
+            desc: '로프웨이 왕복+입장권 ¥2,000(오후 5시 이후 야간권 할인 적용).'
+          },
+          {
+            id: 'd4-5',
+            name: '산노미야 센터가 & 고베 로프트 (한큐백화점)',
+            time: '17:00 잡화·쇼핑',
+            lat: 34.6945,
+            lng: 135.1950,
+            cost: '간식 약 ¥1,000',
+            costYen: 1000,
+            cat: 'shop',
+            tag: '🛍️ 로프트 문구·기념품 · 🧾면세',
+            desc: '고베 한큐 신관 4층 고베 로프트(문구·생활잡화)와 산노미야 센터가에서 기념품 쇼핑 시 세금 포함 결제 후 공항에서 환급받습니다.'
+          },
+          {
+            id: 'd4-6',
+            isFood: true,
+            name: '고베 라멘 다이이치아사히 본점 (第一旭)',
+            time: '20:00 저녁/야식',
+            lat: 34.6948,
+            lng: 135.1972,
+            cost: '식사 약 ¥1,100',
+            costYen: 1100,
+            cat: 'food',
+            tag: '🍽️ 고베 현지인 소울푸드 라멘',
+            desc: '진한 간장 돈코츠 육수와 얇은 차슈가 일품인 노포 라멘집! 늦게까지 영업해 마지막 밤 야식으로도 최고입니다.'
+          },
+          {
+            id: 'd4-6b',
+            isFood: true,
+            name: '가몬테이 본점 (花門亭 · 몬자야키)',
+            time: '20:30 2차/야식',
+            lat: 34.6952,
+            lng: 135.1920,
+            cost: '선택 시 약 ¥2,000',
+            costYen: 0,
+            cat: 'food',
+            tag: '🍽️ 산노미야 몬자야키 · 철판구이',
+            desc: '명란치즈떡 몬자야키와 오코노미야키가 인기인 산노미야 철판구이 맛집! 마지막 밤 가볍게 맥주 한잔 곁들이기 좋습니다 (무휴).'
+          }
+        ]
+      },
+      {
+        day: 5,
+        title: '5일차 · 3월 3일 (수)',
+        theme: '모닝 조식 · 여유로운 귀국',
+        dayCost: '약 ¥2,140',
+        stops: [
+          {
+            id: 'd5-0',
+            isFood: true,
+            name: '산노미야 모닝 카페 / 호텔 라운지',
+            time: '07:50 아침',
+            lat: 34.6946,
+            lng: 135.1915,
+            cost: '모닝 약 ¥800',
+            costYen: 800,
+            cat: 'food',
+            tag: '🥐 공항 출발 전 간단 조식',
+            desc: '08:30 체크아웃 전 호텔 라운지 또는 산노미야역 주변 모닝 카페(7시~7시30분 오픈)에서 가볍게 아침 식사를 마칩니다.'
+          },
+          {
+            id: 'd5-1',
+            name: '산노미야역 (포트라이너)',
+            time: '08:45 출발',
+            lat: 34.6945,
+            lng: 135.1950,
+            cost: '교통 ¥340',
+            costYen: 340,
+            cat: 'transport',
+            tag: '숙소 도보 5~7분',
+            desc: '08:30 호텔 체크아웃 후 산노미야역에서 포트라이너를 타고 고베공항으로 이동합니다.'
+          },
+          {
+            id: 'd5-2',
+            name: '고베공항 (UKB)',
+            time: '11:10 출국',
+            lat: 34.6328,
+            lng: 135.2239,
+            cost: '식음료 약 ¥1,000',
+            costYen: 1000,
+            cat: 'food',
+            tag: '09:05 도착 · 출국 & 🧾면세 환급',
+            desc: '공항 도착 후 수하물 위탁 전 면세 단말기에서 여권을 스캔해 세관 확인(그린/레드 판정) 후 소비세 환급을 받고 출국합니다.'
+          }
+        ]
+      }
+    ];
+
+    const TRANSIT_INFO = {
+      'd1-2': { mode: '🚃 포트라이너 + 🚌 셔틀', time: '약 28분', fare: '¥340 (택시 시 +¥1,000)' },
+      'd1-2b': { mode: '🚶 호텔에서 도보', time: '약 6분', fare: '무료' },
+      'd1-3': { mode: '🚶 도보', time: '약 5분', fare: '무료' },
+      'd1-4': { mode: '🚶 도보', time: '약 7분', fare: '무료' },
+      'd1-4b': { mode: '🚶 모자이크 내 이동', time: '약 1분', fare: '무료' },
+      'd1-5': { mode: '🚶 도보 (복귀 포함)', time: '편도 약 12분', fare: '무료' },
+      'd2-1': { mode: '🚶 호텔에서 도보', time: '약 15분', fare: '무료' },
+      'd2-2': { mode: '🚶 도보', time: '약 2분', fare: '무료' },
+      'd2-2b': { mode: '🚶 도보', time: '약 2분', fare: '무료' },
+      'd2-3': { mode: '🚶 도보', time: '약 3분', fare: '무료' },
+      'd2-3b': { mode: '🚶 구 거류지 도보', time: '약 3분', fare: '무료' },
+      'd2-3c': { mode: '🚶 도보', time: '약 5분', fare: '무료' },
+      'd2-4': { mode: '🚌 시버스 + 🚡 뷰라인', time: '약 40분', fare: '왕복 약 ¥2,000' },
+      'd2-5': { mode: '🚃 JR 고베선 (대안)', time: '편도 약 22분', fare: '왕복 ¥820' },
+      'd3-1': { mode: '🚕 택시 (또는 무료셔틀)', time: '약 10분', fare: '약 ¥1,000' },
+      'd3-2': { mode: '🚶 도보', time: '약 2분', fare: '무료' },
+      'd3-3': { mode: '🚶 도보', time: '약 3분', fare: '무료' },
+      'd3-4': { mode: '🚶 도보 (언덕길)', time: '약 10분', fare: '무료' },
+      'd3-4b': { mode: '🚶 산노미야 도보', time: '약 12분', fare: '무료' },
+      'd3-4c': { mode: '🚶 도보', time: '약 5분', fare: '무료' },
+      'd3-5': { mode: '🚌 아리마 직행버스', time: '편도 약 35분', fare: '왕복 ¥1,560' },
+      'd3-6': { mode: '🚌 직행버스 + 🚶 도보', time: '약 40분', fare: '왕복권 포함' },
+      'd4-0': { mode: '🚶 호텔에서 도보', time: '약 5분', fare: '무료' },
+      'd4-1': { mode: '🚃 JR 신쾌속 + 🚶 도보', time: '편도 약 55분', fare: '왕복 ¥1,980' },
+      'd4-2': { mode: '🚃 한신전철 (대안)', time: '편도 약 15분', fare: '왕복 약 ¥500' },
+      'd4-2b': { mode: '🚃 한신전철(이와야역) + 도보', time: '약 15분', fare: '편도 ¥200' },
+      'd4-3': { mode: '🚶 산노미야 도보', time: '약 3분', fare: '무료' },
+      'd4-3b': { mode: '🚶 산노미야 도보', time: '약 3분', fare: '무료' },
+      'd4-3c': { mode: '🚇 지하철(신코베역) + 도보', time: '약 8분', fare: '¥210' },
+      'd4-4': { mode: '🚇 지하철 + 🚡 로프웨이', time: '약 20분', fare: '¥210 + 왕복 ¥2,000' },
+      'd4-5': { mode: '🚇 지하철 / 🚶 도보', time: '약 10~15분', fare: '¥0 ~ ¥210' },
+      'd4-6': { mode: '🚶 도보', time: '약 4분', fare: '무료' },
+      'd4-6b': { mode: '🚶 도보', time: '약 5분', fare: '무료' },
+      'd5-1': { mode: '🚶 호텔에서 도보', time: '약 6분', fare: '무료' },
+      'd5-2': { mode: '🚃 포트라이너', time: '약 18분', fare: '¥340' }
+    };
+
+    const STOP_IMAGES = {
+      'd1-1': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Kobe_Airport06s5s3200.jpg/500px-Kobe_Airport06s5s3200.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd1-2': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Kobe-merikenpark-oriental-hotel.JPG/500px-Kobe-merikenpark-oriental-hotel.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd1-2b': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Amaterske_akvarium.jpg/500px-Amaterske_akvarium.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd1-3': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Kobe_Port_Tower.png/500px-Kobe_Port_Tower.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd1-4': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Kobe_Mosaic03s4s4272.jpg/500px-Kobe_Mosaic03s4s4272.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd1-4b': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Baked_cheesecake_with_raspberries_and_blueberries.jpg/500px-Baked_cheesecake_with_raspberries_and_blueberries.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd1-5': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Omurice_by_Taimeiken.jpg/500px-Omurice_by_Taimeiken.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd2-0': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Kobe-merikenpark-oriental-hotel.JPG/500px-Kobe-merikenpark-oriental-hotel.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd2-1': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Kobe_nankinmachi01s3200.jpg/500px-Kobe_nankinmachi01s3200.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd2-2': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/%E5%8F%B0%E7%81%A3%E5%8D%97%E6%8A%95%E8%8D%89%E5%B1%AF%E6%B0%B4%E9%A4%83Nantou%2C_Taiwan_Caotun_dumplings.jpg/500px-%E5%8F%B0%E7%81%A3%E5%8D%97%E6%8A%95%E8%8D%89%E5%B1%AF%E6%B0%B4%E9%A4%83Nantou%2C_Taiwan_Caotun_dumplings.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd2-2b': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Potato_croquettes_001.jpg/500px-Potato_croquettes_001.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd2-3': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Cafe_by_Koichi_Suzuki_in_Kanda-Jinbocho%2C_Tokyo.jpg/500px-Cafe_by_Koichi_Suzuki_in_Kanda-Jinbocho%2C_Tokyo.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd2-3b': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Kobe_city_museum01_1920.jpg/500px-Kobe_city_museum01_1920.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd2-3c': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Stationery_at_a_shop_in_HiroshimaP1010373.jpg/500px-Stationery_at_a_shop_in_HiroshimaP1010373.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd2-4': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/View_of_Kikuseidai_from_Mount_Maya_Kobe.jpg/500px-View_of_Kikuseidai_from_Mount_Maya_Kobe.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd2-5': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/%E6%98%8E%E7%9F%B3%E6%B5%B7%E5%B3%A1%E5%A4%A7%E6%A9%8B_-_panoramio_%281%29_%28cropped%29.jpg/500px-%E6%98%8E%E7%9F%B3%E6%B5%B7%E5%B3%A1%E5%A4%A7%E6%A9%8B_-_panoramio_%281%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd3-1': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Hankyu_Kobe-Sannomiya_Station_and_building_20210904172526.jpg/500px-Hankyu_Kobe-Sannomiya_Station_and_building_20210904172526.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd3-2': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Ikuta_Shrine_honden.jpg/500px-Ikuta_Shrine_honden.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd3-3': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Cafe_by_Koichi_Suzuki_in_Kanda-Jinbocho%2C_Tokyo.jpg/500px-Cafe_by_Koichi_Suzuki_in_Kanda-Jinbocho%2C_Tokyo.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd3-4': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Kobe_kitano_thomas_house07_2816.jpg/500px-Kobe_kitano_thomas_house07_2816.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd3-4b': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Tokyo_Chikuyotei_Unadon01s2100.jpg/500px-Tokyo_Chikuyotei_Unadon01s2100.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd3-4c': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Dining_table_laid_at_Chatsworth_House.jpg/500px-Dining_table_laid_at_Chatsworth_House.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd3-5': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/170811_Rokko-Arima_Ropeway_Kobe_Japan00n.jpg/500px-170811_Rokko-Arima_Ropeway_Kobe_Japan00n.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd3-6': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/4_Kobe_Beef%2C_Kobe_Japan.jpg/500px-4_Kobe_Beef%2C_Kobe_Japan.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd4-0': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Cafe_by_Koichi_Suzuki_in_Kanda-Jinbocho%2C_Tokyo.jpg/500px-Cafe_by_Koichi_Suzuki_in_Kanda-Jinbocho%2C_Tokyo.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd4-1': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Himeji_castle_in_may_2015.jpg/500px-Himeji_castle_in_may_2015.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd4-2': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Overflowing_sake_glass_in_masu.jpg/500px-Overflowing_sake_glass_in_masu.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd4-2b': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Hyogo_prefectural_museum_of_art08s3200.jpg/500px-Hyogo_prefectural_museum_of_art08s3200.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd4-3': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Katsudon_001.jpg/500px-Katsudon_001.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd4-3b': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Sushi_platter.jpg/500px-Sushi_platter.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd4-3c': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/160312_Takenaka_Carpentry_Tools_Museum_Kobe_Japan03s3.jpg/500px-160312_Takenaka_Carpentry_Tools_Museum_Kobe_Japan03s3.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd4-4': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Nunobiki_herb_garden02s3200.jpg/500px-Nunobiki_herb_garden02s3200.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd4-5': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Hankyu_Kobe-Sannomiya_Station_and_building_20210904172526.jpg/500px-Hankyu_Kobe-Sannomiya_Station_and_building_20210904172526.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd4-6': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Shoyu_Ramen%EF%BC%88Tokyo_Ramen%EF%BC%89_-_01.jpg/500px-Shoyu_Ramen%EF%BC%88Tokyo_Ramen%EF%BC%89_-_01.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd4-6b': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Monjayaki_Before.JPG/500px-Monjayaki_Before.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd5-0': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Cafe_by_Koichi_Suzuki_in_Kanda-Jinbocho%2C_Tokyo.jpg/500px-Cafe_by_Koichi_Suzuki_in_Kanda-Jinbocho%2C_Tokyo.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd5-1': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Hankyu_Kobe-Sannomiya_Station_and_building_20210904172526.jpg/500px-Hankyu_Kobe-Sannomiya_Station_and_building_20210904172526.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+      'd5-2': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Kobe_Airport06s5s3200.jpg/500px-Kobe_Airport06s5s3200.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail'
+    };
+
+    const REAL_ROUTES = {"1":[{"type":"transit","pts":[[34.63673,135.22608],[34.63721,135.22685],[34.63832,135.22674],[34.63848,135.23287],[34.64503,135.23169],[34.67728,135.21232],[34.67546,135.20762],[34.67634,135.20542],[34.68007,135.20228],[34.68497,135.20066],[34.68574,135.19828],[34.69427,135.19382],[34.69521,135.19486],[34.69484,135.19451],[34.69454,135.19393],[34.69321,135.1946],[34.68776,135.18387],[34.68527,135.18582],[34.68125,135.18755],[34.67952,135.18956],[34.67909,135.1888],[34.67952,135.18845]]},{"type":"walk","pts":[[34.67952,135.18845],[34.68027,135.18784],[34.68046,135.18815],[34.68122,135.18753],[34.68118,135.18744],[34.68128,135.18727],[34.68154,135.18732],[34.6822,135.1871],[34.68438,135.18618],[34.68493,135.18585],[34.68534,135.18534],[34.68565,135.18654],[34.68614,135.18987],[34.68563,135.19002],[34.68547,135.19001],[34.68535,135.1899],[34.68523,135.19007],[34.68429,135.19012],[34.68523,135.19007],[34.68535,135.18992],[34.68521,135.18947],[34.68479,135.18937],[34.68465,135.18916],[34.68472,135.1871],[34.68455,135.18618],[34.68135,135.18756],[34.68125,135.18755],[34.68118,135.18744],[34.68128,135.18727],[34.68154,135.18732],[34.68266,135.18691]]},{"type":"walk","pts":[[34.68266,135.18691],[34.68455,135.18607],[34.68419,135.18504],[34.68387,135.18456],[34.68342,135.18411],[34.6831,135.18389],[34.68285,135.18383],[34.68256,135.18387],[34.68194,135.18418],[34.68088,135.18389],[34.68069,135.1837],[34.68069,135.1833],[34.67905,135.18408],[34.67888,135.18408],[34.6788,135.18371]]},{"type":"walk","pts":[[34.6788,135.18371],[34.67888,135.1841],[34.67897,135.18456],[34.67888,135.18408],[34.68069,135.1833],[34.68069,135.1837],[34.68088,135.18389],[34.68194,135.18418],[34.68256,135.18387],[34.68285,135.18383],[34.6831,135.18389],[34.68351,135.18419],[34.68387,135.18456],[34.68419,135.18504],[34.68467,135.18632],[34.6848,135.18727],[34.68473,135.18914],[34.68485,135.1893],[34.68523,135.18935],[34.68542,135.18981],[34.68554,135.18992],[34.68764,135.18969],[34.68897,135.18967],[34.68922,135.18958],[34.69006,135.18892],[34.68945,135.1878],[34.68899,135.18791],[34.68914,135.18843],[34.68873,135.18858]]}],"2":[{"type":"walk","pts":[[34.67952,135.18845],[34.68027,135.18784],[34.68046,135.18815],[34.68122,135.18753],[34.68118,135.18744],[34.68128,135.18727],[34.68154,135.18732],[34.6822,135.1871],[34.68455,135.18607],[34.68467,135.18632],[34.6848,135.18708],[34.68473,135.18914],[34.68485,135.1893],[34.68523,135.18935],[34.68542,135.18981],[34.68554,135.18992],[34.68764,135.18969],[34.68897,135.18967],[34.68922,135.18958],[34.69006,135.18892],[34.68945,135.1878],[34.68862,135.18802],[34.68899,135.18791],[34.68914,135.18843],[34.6892,135.18897],[34.68929,135.18954],[34.69006,135.18892],[34.68945,135.1878],[34.68899,135.18791],[34.68914,135.18843],[34.68932,135.18834],[34.68939,135.18893],[34.68935,135.18861],[34.68932,135.18834],[34.68914,135.18843],[34.68924,135.18944],[34.68929,135.18954],[34.68939,135.18946],[34.68989,135.19074],[34.68929,135.19109],[34.6889,135.19109],[34.68816,135.19104],[34.68807,135.19343],[34.68695,135.1934],[34.68695,135.19331],[34.68739,135.19334],[34.68807,135.19343],[34.68805,135.19424],[34.68691,135.19417],[34.68706,135.19089],[34.68701,135.18975],[34.68764,135.18969],[34.68742,135.18817],[34.68725,135.18755],[34.68705,135.18689],[34.68682,135.18698]]},{"type":"transit","pts":[[34.68682,135.18698],[34.68645,135.18714],[34.68579,135.18514],[34.68802,135.18359],[34.68866,135.18449],[34.69048,135.18328],[34.69385,135.1862],[34.69479,135.1879],[34.6976,135.18626],[34.69711,135.18448],[34.69848,135.18442],[34.69778,135.1832],[34.69851,135.181],[34.69812,135.18132],[34.69818,135.18053],[34.69749,135.18137],[34.69741,135.17977],[34.69856,135.17995],[34.70048,135.17861],[34.7012,135.17906],[34.70234,135.17829],[34.70279,135.17908],[34.7037,135.17808],[34.70456,135.17928],[34.70376,135.17883],[34.70291,135.18005],[34.70432,135.18006],[34.70548,135.18243],[34.70794,135.18237],[34.7082,135.18313],[34.70981,135.1836],[34.7105,135.1821],[34.71114,135.18232],[34.71195,135.18119],[34.71283,135.18135],[34.71267,135.18238],[34.71322,135.18274],[34.7141,135.18158],[34.71384,135.18021],[34.71708,135.18036],[34.7176,135.17956],[34.71882,135.18012],[34.72065,135.17878],[34.72155,135.17681],[34.72299,135.17613],[34.72483,135.17689],[34.72565,135.17634],[34.7259,135.17717],[34.72774,135.17601],[34.72808,135.17705],[34.72878,135.17711],[34.72895,135.17635],[34.7306,135.17518],[34.73069,135.17411],[34.73229,135.17445],[34.73428,135.172],[34.73659,135.1728],[34.73886,135.17224],[34.74179,135.17837],[34.7407,135.18017],[34.74085,135.18195],[34.74417,135.18303],[34.74441,135.18508],[34.74535,135.18475],[34.74472,135.18545],[34.74493,135.18624],[34.74638,135.1868],[34.74649,135.18933],[34.74804,135.18977],[34.74704,135.19052],[34.74756,135.19189],[34.74672,135.19171],[34.7457,135.19349],[34.74874,135.19334],[34.74814,135.19521],[34.7494,135.19645],[34.75319,135.19416],[34.75373,135.19459],[34.75388,135.19613],[34.75448,135.19674],[34.75444,135.19861],[34.75328,135.20035],[34.75441,135.20092],[34.75423,135.20217],[34.75498,135.20303],[34.75431,135.20343],[34.75406,135.2047],[34.75501,135.20635],[34.75395,135.20726],[34.75344,135.20655],[34.75208,135.20674],[34.7517,135.2093],[34.74864,135.20999],[34.74775,135.21244],[34.74704,135.21256],[34.74554,135.21017],[34.74415,135.2107],[34.74424,135.21146],[34.74332,135.21272],[34.74299,135.20991],[34.74225,135.2098],[34.74231,135.20886],[34.74141,135.20795],[34.74151,135.20643],[34.74069,135.20605],[34.74149,135.20494],[34.7406,135.2031],[34.73944,135.20251],[34.73835,135.20315],[34.73721,135.20518],[34.7373,135.20588],[34.73779,135.20575],[34.73713,135.2063]]}],"3":[{"type":"transit","pts":[[34.67952,135.18845],[34.68027,135.18784],[34.68046,135.18815],[34.68122,135.18753],[34.68128,135.18727],[34.6822,135.1871],[34.68438,135.18618],[34.68493,135.18585],[34.68545,135.18526],[34.6881,135.18358],[34.68882,135.18481],[34.69042,135.18836],[34.69201,135.19109],[34.69311,135.19043],[34.69347,135.19151],[34.6946,135.19153]]},{"type":"walk","pts":[[34.6946,135.19153],[34.69494,135.19144],[34.69584,135.19091],[34.69627,135.19103],[34.69594,135.19041],[34.69541,135.18943],[34.69554,135.18932],[34.6959,135.18997],[34.69651,135.18963],[34.69678,135.1903],[34.69681,135.19052],[34.69943,135.18901],[34.69964,135.18937],[34.69973,135.18934],[34.70016,135.1889],[34.7006,135.18862],[34.70089,135.18878],[34.70092,135.18896],[34.70139,135.18971],[34.70153,135.18996],[34.70151,135.19012],[34.70066,135.19052],[34.70074,135.19077],[34.7005,135.19099],[34.6997,135.19129],[34.69944,135.19065],[34.69701,135.19194],[34.69844,135.19401],[34.69488,135.19392],[34.69428,135.194],[34.6933,135.19454],[34.69374,135.19579],[34.69418,135.19666],[34.69405,135.19674],[34.69278,135.19354],[34.69161,135.1914]]},{"type":"transit","pts":[[34.69161,135.1914],[34.69006,135.18892],[34.69648,135.20187],[34.71339,135.18951],[34.73107,135.17233],[34.74938,135.16146],[34.75899,135.15976],[34.76132,135.15838],[34.76102,135.15611],[34.75783,135.15865],[34.75997,135.16675],[34.76359,135.19359],[34.76833,135.19941],[34.77448,135.2123],[34.78794,135.21936],[34.79155,135.22467],[34.79756,135.22931],[34.79822,135.22857],[34.79698,135.22943],[34.79905,135.23456],[34.79814,135.24154],[34.79951,135.24435],[34.79774,135.24754],[34.79686,135.24665],[34.796,135.24789],[34.79674,135.24668],[34.7988,135.24679],[34.79951,135.24435],[34.79814,135.24154],[34.79905,135.23456],[34.79686,135.22959],[34.79591,135.22982],[34.79694,135.23056],[34.79719,135.22936],[34.79112,135.22448],[34.78786,135.2195],[34.77429,135.21255],[34.76861,135.20006],[34.76352,135.19366],[34.75981,135.16632],[34.75747,135.15865],[34.7613,135.15586],[34.76124,135.15869],[34.72384,135.18179],[34.7068,135.19709],[34.70437,135.197],[34.70376,135.19555],[34.69611,135.19209]]}],"4":[{"type":"transit","pts":[[34.69668,135.1939],[34.70064,135.19921],[34.70929,135.19083],[34.69952,135.16825],[34.69622,135.152],[34.69767,135.13955],[34.6935,135.13333],[34.69121,135.11881],[34.69244,135.11584],[34.69026,135.11275],[34.69092,135.1051],[34.69724,135.10127],[34.69903,135.09016],[34.70754,135.08733],[34.71649,135.09202],[34.72844,135.08296],[34.73021,135.08347],[34.72839,135.08505],[34.74895,135.09174],[34.76434,135.083],[34.79668,135.08318],[34.80984,135.07533],[34.79971,135.06397],[34.79812,135.05568],[34.80387,135.03319],[34.82075,135.00015],[34.81706,134.98953],[34.81638,134.96755],[34.80658,134.94333],[34.82043,134.9147],[34.82382,134.89556],[34.8287,134.88654],[34.8373,134.87846],[34.84188,134.85411],[34.85116,134.84071],[34.84747,134.82292],[34.84987,134.80665],[34.84849,134.79758],[34.85471,134.78133],[34.84911,134.75372],[34.85045,134.73941],[34.85217,134.74102],[34.8546,134.73633],[34.83825,134.72734],[34.83832,134.70504],[34.84073,134.6924],[34.84024,134.69426]]},{"type":"transit","pts":[[34.69668,135.1939],[34.69657,135.19507],[34.69418,135.19666],[34.69672,135.20245],[34.69437,135.2032],[34.69412,135.2039],[34.69579,135.20573],[34.69848,135.20991],[34.70199,135.21759],[34.703,135.22306],[34.70301,135.2257],[34.70228,135.22646],[34.70259,135.22746],[34.7022,135.23237],[34.70255,135.2356],[34.70406,135.23822],[34.70432,135.23792],[34.70632,135.24022],[34.70883,135.24532],[34.70832,135.26044],[34.7073,135.2604],[34.70496,135.26066],[34.70374,135.25884],[34.7039,135.25862],[34.70395,135.25914],[34.70496,135.26066],[34.70832,135.26037],[34.70883,135.24532],[34.70632,135.24022],[34.70432,135.23792],[34.70406,135.23822],[34.70255,135.2356],[34.7022,135.23237],[34.70259,135.22746],[34.70041,135.21925],[34.69955,135.21699],[34.69922,135.21745],[34.69955,135.21699],[34.69826,135.21373],[34.70068,135.2122],[34.69241,135.19283]]},{"type":"walk","pts":[[34.69241,135.19283],[34.69187,135.19183],[34.69087,135.19017],[34.68969,135.19086],[34.69038,135.19221],[34.69151,135.1953],[34.694,135.19396]]},{"type":"transit","pts":[[34.694,135.19396],[34.69462,135.19377],[34.69972,135.19393],[34.70394,135.19544],[34.70419,135.19606],[34.7053,135.19586],[34.7054,135.19502],[34.70526,135.19455],[34.7054,135.19502],[34.7053,135.19586],[34.70419,135.19606],[34.70441,135.19675],[34.70492,135.19643],[34.70516,135.19647],[34.70703,135.1984],[34.70769,135.19806],[34.70921,135.19796],[34.70976,135.19746],[34.71075,135.19713],[34.71073,135.19698],[34.70985,135.19695],[34.7097,135.19669],[34.71037,135.19674],[34.70993,135.19626],[34.71005,135.19556],[34.71032,135.19631],[34.71071,135.19641],[34.71046,135.19624],[34.71047,135.19604],[34.71094,135.19543],[34.71081,135.19516],[34.71003,135.19483],[34.7098,135.19426],[34.7104,135.19391],[34.71075,135.19332],[34.71061,135.19306],[34.71064,135.19245],[34.71132,135.19219],[34.71167,135.19244],[34.7118,135.19209],[34.71235,135.19208],[34.71192,135.19172],[34.7121,135.19137],[34.71228,135.19133],[34.7124,135.19104],[34.71268,135.19118],[34.71274,135.19192],[34.71298,135.1913],[34.71274,135.19192],[34.71268,135.19118],[34.7124,135.19104],[34.71191,135.19164],[34.71235,135.19208],[34.7118,135.19209],[34.71167,135.19244],[34.71132,135.19219],[34.71064,135.19245],[34.71061,135.19306],[34.71075,135.19332],[34.7104,135.19391],[34.7098,135.19426],[34.71003,135.19483],[34.71081,135.19516],[34.71094,135.19543],[34.71047,135.19604],[34.71046,135.19624],[34.71071,135.19641],[34.71032,135.19631],[34.71005,135.19556],[34.70993,135.19626],[34.71037,135.19674],[34.7097,135.19669],[34.70985,135.19695],[34.71073,135.19698],[34.71075,135.19713],[34.70976,135.19746],[34.70921,135.19796],[34.70769,135.19806],[34.70703,135.1984],[34.70667,135.19791],[34.70501,135.19658],[34.69946,135.20011],[34.69815,135.1983],[34.69484,135.19451]]},{"type":"walk","pts":[[34.69484,135.19451],[34.69465,135.1943],[34.69472,135.19416],[34.69481,135.1942],[34.69494,135.1944],[34.69495,135.19455],[34.69492,135.1946],[34.69505,135.19472],[34.6951,135.19461],[34.69529,135.19504],[34.69572,135.19549],[34.69564,135.1955],[34.69538,135.19587],[34.69517,135.19603],[34.69418,135.19666],[34.69447,135.19735],[34.69478,135.19716],[34.6969,135.19588],[34.69657,135.19507],[34.69667,135.19432],[34.69671,135.19304],[34.69555,135.193],[34.69556,135.19259],[34.69545,135.19203],[34.69522,135.1921]]}],"5":[{"type":"walk","pts":[[34.6946,135.19153],[34.69493,135.19145],[34.69528,135.19126],[34.69539,135.19171],[34.69454,135.19196],[34.6946,135.19254],[34.69408,135.19273],[34.69456,135.19367],[34.69482,135.19413],[34.69495,135.19427],[34.69521,135.19486],[34.695,135.1947],[34.69484,135.19451]]},{"type":"transit","pts":[[34.69484,135.19451],[34.69428,135.194],[34.68556,135.19842],[34.68564,135.19985],[34.6848,135.20112],[34.68017,135.20223],[34.67504,135.20651],[34.67495,135.2073],[34.67646,135.20936],[34.67763,135.21248],[34.64505,135.23174],[34.6379,135.23308],[34.63673,135.22608]]}]};
+
+    // Initialize Map
+    const map = L.map('map', { zoomControl: true }).setView([34.705, 135.185], 12);
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19
+    }).addTo(map);
+
+    const routeLayers = {};
+    const markerMap = {};
+    const hotelMarkers = {};
+    let activeDay = 'all';
+    let activeCat = 'all';
+
+    // Add Hotel Markers (Always visible)
+    Object.values(HOTELS).forEach(h => {
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="hotel-pin" style="width:28px;height:28px;">🏨</div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+      });
+      const marker = L.marker([h.lat, h.lng], { icon, zIndexOffset: 500 }).addTo(map);
+      marker.bindPopup(`
+        <div class="popup-title">🏨 ${h.name}</div>
+        <div class="popup-meta">${h.stay}</div>
+        <div class="popup-desc">${h.desc}</div>
+      `);
+      hotelMarkers[h.id] = marker;
+    });
+
+    // Build Day Layers & Markers
+    ITINERARY.forEach(dayObj => {
+      const color = DAY_COLORS[dayObj.day];
+      const layerGroup = L.layerGroup().addTo(map);
+      const latLngs = [];
+
+      dayObj.stops.forEach((stop, idx) => {
+        latLngs.push([stop.lat, stop.lng]);
+        const label = stop.isFood ? '🍽️' : (idx + 1);
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="custom-pin" style="width:26px;height:26px;background:${color};${stop.isFood ? 'border-color:#fde047;' : ''}">${label}</div>`,
+          iconSize: [26, 26],
+          iconAnchor: [13, 13]
+        });
+
+        const marker = L.marker([stop.lat, stop.lng], { icon }).addTo(layerGroup);
+        const imgUrl = STOP_IMAGES[stop.id] || '';
+        marker.bindPopup(`
+          ${imgUrl ? `<img class="popup-img" src="${imgUrl}" alt="${stop.name}" onerror="this.style.display='none'" />` : ''}
+          <div class="popup-title">${dayObj.day}일차 #${idx + 1} · ${stop.name}</div>
+          <div class="popup-meta">${stop.time} | ${stop.cost} | ${stop.tag}</div>
+          <div class="popup-desc">${stop.desc}</div>
+        `);
+
+        marker.on('click', () => {
+          highlightCard(stop.id);
+        });
+
+        markerMap[stop.id] = { marker, stop, day: dayObj.day };
+      });
+
+      const dayRoutes = REAL_ROUTES[String(dayObj.day)];
+      if (dayRoutes && dayRoutes.length > 0) {
+        dayRoutes.forEach(seg => {
+          const isWalk = seg.type === 'walk';
+          L.polyline(seg.pts, {
+            color,
+            weight: isWalk ? 3.5 : 4.2,
+            opacity: isWalk ? 0.85 : 0.72,
+            dashArray: isWalk ? '5, 7' : null
+          }).addTo(layerGroup);
+        });
+      } else {
+        L.polyline(latLngs, {
+          color,
+          weight: 3.5,
+          opacity: 0.72,
+          dashArray: '6, 6'
+        }).addTo(layerGroup);
+      }
+
+      routeLayers[dayObj.day] = layerGroup;
+    });
+
+    // Render Sidebar
+    function renderSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      sidebar.innerHTML = '';
+
+      const daysToShow = activeDay === 'all'
+        ? ITINERARY
+        : ITINERARY.filter(d => d.day === Number(activeDay));
+
+      // Calculate totals for currently shown days (1인 현지 체류비 기준)
+      let totalYen = 0, foodYen = 0, transportYen = 0, activityYen = 0;
+      daysToShow.forEach(d => d.stops.forEach(s => {
+        const y = s.costYen || 0;
+        totalYen += y;
+        if (s.cat === 'food') foodYen += y;
+        else if (s.cat === 'transport') transportYen += y;
+        else activityYen += y;
+      }));
+      const krwTotal = Math.round((totalYen * 9.5) / 1000) * 1000;
+
+      const summary = document.createElement('div');
+      summary.className = 'budget-summary';
+      summary.innerHTML = `
+        <div class="budget-top">
+          <div class="budget-title">💰 ${activeDay === 'all' ? '4박 5일' : activeDay + '일차'} 1인 현지 예상 비용</div>
+          <div class="budget-total">약 ¥${totalYen.toLocaleString()}</div>
+        </div>
+        <div class="budget-krw">원화 약 ₩${krwTotal.toLocaleString()} (100엔=950원 기준 · 항공/숙소/개인쇼핑 제외)</div>
+        <div class="budget-grid">
+          <div class="budget-cell"><span>🍽️ 식비·카페</span><strong>¥${foodYen.toLocaleString()}</strong></div>
+          <div class="budget-cell"><span>🚃 교통·로프웨이</span><strong>¥${transportYen.toLocaleString()}</strong></div>
+          <div class="budget-cell"><span>🎨/♨️ 입장·온천·전시</span><strong>¥${activityYen.toLocaleString()}</strong></div>
+        </div>
+      `;
+      sidebar.appendChild(summary);
+
+      if (activeDay === 'all') {
+        const taxBanner = document.createElement('div');
+        taxBanner.style.cssText = 'background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:0.78rem;color:#78350f;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:8px;';
+        taxBanner.onclick = () => toggleTaxModal(true);
+        taxBanner.innerHTML = `
+          <div><strong>🧾 2026.11~ 일본 새 면세제도:</strong> 매장 선결제 후 출국 시 공항 환급 (소모품 밀봉 폐지)</div>
+          <span style="font-weight:700;white-space:nowrap;color:#b45309;">자세히 ↗</span>
+        `;
+        sidebar.appendChild(taxBanner);
+      }
+
+      daysToShow.forEach(dayObj => {
+        const filteredStops = activeCat === 'all'
+          ? dayObj.stops
+          : dayObj.stops.filter(s => s.cat === activeCat);
+        if (filteredStops.length === 0) return;
+
+        const color = DAY_COLORS[dayObj.day];
+        const section = document.createElement('section');
+        section.className = 'day-section';
+
+        section.innerHTML = `
+          <div class="day-header" onclick="focusDay(${dayObj.day})">
+            <div class="day-header-left">
+              <span class="day-badge" style="background:${color}">${dayObj.day}일차</span>
+              <div>
+                <div class="day-title">${dayObj.title.split('·')[1].trim()}</div>
+                <div class="day-sub">${dayObj.theme}</div>
+              </div>
+            </div>
+            <span class="day-cost">${dayObj.dayCost}</span>
+          </div>
+          <div class="stop-list">
+            ${filteredStops.map((stop, idx) => {
+              const t = activeCat === 'all' ? TRANSIT_INFO[stop.id] : null;
+              const transitHtml = t ? `
+                <div class="transit-step">
+                  <div class="transit-pill">
+                    <span class="transit-mode">${t.mode}</span>
+                    <span>· ${t.time}</span>
+                    <span class="transit-fare">${t.fare}</span>
+                  </div>
+                </div>` : '';
+              return `
+              ${transitHtml}
+              <div class="stop-card ${stop.isFood ? 'food-card' : ''}" id="card-${stop.id}" onclick="focusStop('${stop.id}')">
+                <div class="stop-num" style="background:${color}">${stop.isFood ? '🍽️' : idx + 1}</div>
+                <div class="stop-content">
+                  <div class="stop-top">
+                    <span class="stop-name">${stop.name}</span>
+                    <span class="stop-time">${stop.time}</span>
+                  </div>
+                  <div class="stop-desc">${stop.desc}</div>
+                  <div class="stop-badges">
+                    <span class="cost-tag">💴 ${stop.cost}</span>
+                    <span class="stop-tag ${stop.isFood ? 'food-tag' : ''}">${stop.tag}</span>
+                  </div>
+                </div>
+                ${STOP_IMAGES[stop.id] ? `<img class="stop-thumb" src="${STOP_IMAGES[stop.id]}" alt="${stop.name}" loading="lazy" onerror="this.style.display='none'" />` : ''}
+              </div>`;
+            }).join('')}
+          </div>
+        `;
+        sidebar.appendChild(section);
+      });
+    }
+
+    function updateMapLayers() {
+      ITINERARY.forEach(d => {
+        const showDay = activeDay === 'all' || Number(activeDay) === d.day;
+        if (showDay) {
+          if (!map.hasLayer(routeLayers[d.day])) map.addLayer(routeLayers[d.day]);
+        } else {
+          if (map.hasLayer(routeLayers[d.day])) map.removeLayer(routeLayers[d.day]);
+        }
+
+        d.stops.forEach(s => {
+          const item = markerMap[s.id];
+          if (!item) return;
+          const showCat = activeCat === 'all' || s.cat === activeCat;
+          const el = item.marker.getElement();
+          if (el) el.style.display = (showDay && showCat) ? '' : 'none';
+        });
+      });
+
+      if (activeDay === 'all') {
+        map.setView([34.705, 135.185], 12);
+      } else {
+        focusDay(Number(activeDay));
+      }
+    }
+
+    window.focusDay = function(dayNum) {
+      const dayObj = ITINERARY.find(d => d.day === dayNum);
+      if (!dayObj) return;
+      const bounds = L.latLngBounds(dayObj.stops.map(s => [s.lat, s.lng]));
+      map.fitBounds(bounds, { padding: [55, 55], maxZoom: 14 });
+    };
+
+    window.focusStop = function(stopId) {
+      const item = markerMap[stopId];
+      if (!item) return;
+
+      if (activeDay !== 'all' && Number(activeDay) !== item.day) {
+        setActiveTab(String(item.day));
+      }
+
+      highlightCard(stopId);
+      map.flyTo([item.stop.lat, item.stop.lng], 14, { duration: 0.6 });
+      setTimeout(() => item.marker.openPopup(), 350);
+    };
+
+    window.focusHotel = function(hotelId) {
+      const h = HOTELS[hotelId];
+      const marker = hotelMarkers[hotelId];
+      if (!h || !marker) return;
+      map.flyTo([h.lat, h.lng], 15, { duration: 0.6 });
+      setTimeout(() => marker.openPopup(), 350);
+    };
+
+    function highlightCard(stopId) {
+      document.querySelectorAll('.stop-card').forEach(el => el.classList.remove('active'));
+      const card = document.getElementById(`card-${stopId}`);
+      if (card) {
+        card.classList.add('active');
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function setActiveTab(day) {
+      activeDay = day;
+      document.querySelectorAll('.day-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.day === day);
+      });
+      const KOBE_BLOG_POSTS = [
+      { cat: 'course', label: '코스·야경', title: '고베 포트 타워부터 새로운 랜드마크 TOTTEI까지 반나절 코스', url: 'https://m.blog.naver.com/gokansai/224390927002' },
+      { cat: 'course', label: '코스·야경', title: '유럽 감성 기타노이진칸 인생 샷 루트 2시간 완벽 정리', url: 'https://m.blog.naver.com/gokansai/224240756136' },
+      { cat: 'course', label: '코스·야경', title: '고베 야경사진 찍기 좋은 곳 추천 4곳 (메리켄파크·하버랜드 등)', url: 'https://m.blog.naver.com/gokansai/224231803370' },
+      { cat: 'course', label: '코스·야경', title: '리뉴얼 오픈한 고베항 심볼, 고베 포트 타워(神戸ポートタワー)', url: 'https://m.blog.naver.com/gokansai/223673721000' },
+      { cat: 'food', label: '맛집·카페', title: '고베 여행에서 꼭 먹어봐야 할 명물 미소다레 교자 맛집 6곳', url: 'https://m.blog.naver.com/gokansai/224399691440' },
+      { cat: 'food', label: '맛집·카페', title: '고베 현지인들이 추천하는 B급 구루메 고베 맛집 모음 BEST5 (2탄)', url: 'https://m.blog.naver.com/gokansai/223273434575' },
+      { cat: 'food', label: '맛집·카페', title: '고베 현지인들이 추천하는 B급 구루메 고베 맛집 모음 BEST4 (1탄)', url: 'https://m.blog.naver.com/gokansai/223268266364' },
+      { cat: 'food', label: '맛집·카페', title: '고베 산노미야역 직결 초밥 스시마루 민트 고베점', url: 'https://m.blog.naver.com/gokansai/223333921630' },
+      { cat: 'food', label: '맛집·카페', title: '고베 기타노이진칸을 더욱 특별하게! 스타벅스 기타노이진칸점', url: 'https://m.blog.naver.com/gokansai/223135871071' },
+      { cat: 'food', label: '맛집·카페', title: '고베시립박물관 내 뮤지엄 카페 투스투스 데코보코 사보', url: 'https://m.blog.naver.com/gokansai/223145515317' },
+      { cat: 'food', label: '맛집·카페', title: '고베의 바다와 즐기는 카페 <히토노와고코로>', url: 'https://m.blog.naver.com/gokansai/222864259469' },
+      { cat: 'art', label: '미술관·전시', title: '고베 10대 박물관과 미술관 미리 알고 가기 (2탄)', url: 'https://m.blog.naver.com/gokansai/223552063768' },
+      { cat: 'art', label: '미술관·전시', title: '안도 다다오 설계 어린이 도서관 코도모혼노모리 고베', url: 'https://m.blog.naver.com/gokansai/223084770572' },
+      { cat: 'art', label: '미술관·전시', title: '세상 모든 초콜릿이 다 모인 <페리시모 초콜릿 뮤지엄>', url: 'https://m.blog.naver.com/gokansai/222786439082' },
+      { cat: 'shop', label: '잡화·쇼핑', title: '고베의 숨겨진 멋스러움, 사카에마치(栄町)·오쓰나카도리(乙仲通り) 가이드', url: 'https://m.blog.naver.com/gokansai/223294394192' },
+      { cat: 'shop', label: '잡화·쇼핑', title: '오쓰나카도리 앤티크풍 주얼리·잡화 <보야져 VOYAGEUR>', url: 'https://m.blog.naver.com/gokansai/223300778649' },
+      { cat: 'shop', label: '잡화·쇼핑', title: '고베 산노미야 센터 가이 내 추천 스폿 모음', url: 'https://m.blog.naver.com/gokansai/223116305283' },
+      { cat: 'shop', label: '잡화·쇼핑', title: '고베 산노미야 한큐백화점 <고베한큐> 둘러보기', url: 'https://m.blog.naver.com/gokansai/223092538287' },
+      { cat: 'shop', label: '잡화·쇼핑', title: '항구도시 고베 대표 쇼핑몰 <고베 하버랜드 umie 모자이크>', url: 'https://m.blog.naver.com/gokansai/223067087609' },
+      { cat: 'shop', label: '잡화·쇼핑', title: '산노미야 민트 고베 홍차 선물 전문점 MLESNA TEA', url: 'https://m.blog.naver.com/gokansai/223212664037' },
+      { cat: 'transit', label: '교통', title: '고베 산노미야역(JR·한큐·한신·지하철·포트라이너) 헤매지 않는 이동 가이드', url: 'https://m.blog.naver.com/gokansai/224199663809' },
+      { cat: 'transit', label: '교통', title: '산노미야역에서 포트타워까지 포트 루프 버스(Port Loop Bus) 이동 가이드', url: 'https://m.blog.naver.com/gokansai/223816029878' }
+    ];
+
+    let activeBlogCat = 'all';
+
+    function renderBlogList() {
+      const container = document.getElementById('blogList');
+      const items = activeBlogCat === 'all'
+        ? KOBE_BLOG_POSTS
+        : KOBE_BLOG_POSTS.filter(p => p.cat === activeBlogCat);
+      container.innerHTML = items.map(p => `
+        <a class="blog-item" href="${p.url}" target="_blank" rel="noopener noreferrer">
+          <div>
+            <span class="blog-item-cat">${p.label}</span>
+            <div class="blog-item-title">${p.title}</div>
+          </div>
+          <span style="font-size:0.8rem;color:#047857;font-weight:700;white-space:nowrap;">보기 ↗</span>
+        </a>
+      `).join('');
+    }
+
+    document.getElementById('blogFilterRow').addEventListener('click', e => {
+      const btn = e.target.closest('.blog-filter-btn');
+      if (!btn) return;
+      activeBlogCat = btn.dataset.bcat;
+      document.querySelectorAll('.blog-filter-btn').forEach(b => b.classList.toggle('active', b.dataset.bcat === activeBlogCat));
+      renderBlogList();
+    });
+
+    window.toggleBlogModal = function(open) {
+      if (open) renderBlogList();
+      document.getElementById('blogModal').classList.toggle('open', open);
+    };
+
+    window.toggleTaxModal = function(open) {
+      document.getElementById('taxModal').classList.toggle('open', open);
+    };
+
+    renderSidebar();
+      updateMapLayers();
+    }
+
+    document.getElementById('dayTabs').addEventListener('click', e => {
+      const btn = e.target.closest('.day-tab');
+      if (!btn) return;
+      setActiveTab(btn.dataset.day);
+    });
+
+    document.getElementById('catTabs').addEventListener('click', e => {
+      const btn = e.target.closest('.cat-tab');
+      if (!btn) return;
+      activeCat = btn.dataset.cat;
+      document.querySelectorAll('.cat-tab').forEach(b => {
+        b.classList.toggle('active', b.dataset.cat === activeCat);
+      });
+      renderSidebar();
+      updateMapLayers();
+    });
+
+    const KOBE_BLOG_POSTS = [
+      { cat: 'course', label: '코스·야경', title: '고베 포트 타워부터 새로운 랜드마크 TOTTEI까지 반나절 코스', url: 'https://m.blog.naver.com/gokansai/224390927002' },
+      { cat: 'course', label: '코스·야경', title: '유럽 감성 기타노이진칸 인생 샷 루트 2시간 완벽 정리', url: 'https://m.blog.naver.com/gokansai/224240756136' },
+      { cat: 'course', label: '코스·야경', title: '고베 야경사진 찍기 좋은 곳 추천 4곳 (메리켄파크·하버랜드 등)', url: 'https://m.blog.naver.com/gokansai/224231803370' },
+      { cat: 'course', label: '코스·야경', title: '리뉴얼 오픈한 고베항 심볼, 고베 포트 타워(神戸ポートタワー)', url: 'https://m.blog.naver.com/gokansai/223673721000' },
+      { cat: 'food', label: '맛집·카페', title: '고베 여행에서 꼭 먹어봐야 할 명물 미소다레 교자 맛집 6곳', url: 'https://m.blog.naver.com/gokansai/224399691440' },
+      { cat: 'food', label: '맛집·카페', title: '고베 현지인들이 추천하는 B급 구루메 고베 맛집 모음 BEST5 (2탄)', url: 'https://m.blog.naver.com/gokansai/223273434575' },
+      { cat: 'food', label: '맛집·카페', title: '고베 현지인들이 추천하는 B급 구루메 고베 맛집 모음 BEST4 (1탄)', url: 'https://m.blog.naver.com/gokansai/223268266364' },
+      { cat: 'food', label: '맛집·카페', title: '고베 산노미야역 직결 초밥 스시마루 민트 고베점', url: 'https://m.blog.naver.com/gokansai/223333921630' },
+      { cat: 'food', label: '맛집·카페', title: '고베 기타노이진칸을 더욱 특별하게! 스타벅스 기타노이진칸점', url: 'https://m.blog.naver.com/gokansai/223135871071' },
+      { cat: 'food', label: '맛집·카페', title: '고베시립박물관 내 뮤지엄 카페 투스투스 데코보코 사보', url: 'https://m.blog.naver.com/gokansai/223145515317' },
+      { cat: 'food', label: '맛집·카페', title: '고베의 바다와 즐기는 카페 <히토노와고코로>', url: 'https://m.blog.naver.com/gokansai/222864259469' },
+      { cat: 'art', label: '미술관·전시', title: '고베 10대 박물관과 미술관 미리 알고 가기 (2탄)', url: 'https://m.blog.naver.com/gokansai/223552063768' },
+      { cat: 'art', label: '미술관·전시', title: '안도 다다오 설계 어린이 도서관 코도모혼노모리 고베', url: 'https://m.blog.naver.com/gokansai/223084770572' },
+      { cat: 'art', label: '미술관·전시', title: '세상 모든 초콜릿이 다 모인 <페리시모 초콜릿 뮤지엄>', url: 'https://m.blog.naver.com/gokansai/222786439082' },
+      { cat: 'shop', label: '잡화·쇼핑', title: '고베의 숨겨진 멋스러움, 사카에마치(栄町)·오쓰나카도리(乙仲通り) 가이드', url: 'https://m.blog.naver.com/gokansai/223294394192' },
+      { cat: 'shop', label: '잡화·쇼핑', title: '오쓰나카도리 앤티크풍 주얼리·잡화 <보야져 VOYAGEUR>', url: 'https://m.blog.naver.com/gokansai/223300778649' },
+      { cat: 'shop', label: '잡화·쇼핑', title: '고베 산노미야 센터 가이 내 추천 스폿 모음', url: 'https://m.blog.naver.com/gokansai/223116305283' },
+      { cat: 'shop', label: '잡화·쇼핑', title: '고베 산노미야 한큐백화점 <고베한큐> 둘러보기', url: 'https://m.blog.naver.com/gokansai/223092538287' },
+      { cat: 'shop', label: '잡화·쇼핑', title: '항구도시 고베 대표 쇼핑몰 <고베 하버랜드 umie 모자이크>', url: 'https://m.blog.naver.com/gokansai/223067087609' },
+      { cat: 'shop', label: '잡화·쇼핑', title: '산노미야 민트 고베 홍차 선물 전문점 MLESNA TEA', url: 'https://m.blog.naver.com/gokansai/223212664037' },
+      { cat: 'transit', label: '교통', title: '고베 산노미야역(JR·한큐·한신·지하철·포트라이너) 헤매지 않는 이동 가이드', url: 'https://m.blog.naver.com/gokansai/224199663809' },
+      { cat: 'transit', label: '교통', title: '산노미야역에서 포트타워까지 포트 루프 버스(Port Loop Bus) 이동 가이드', url: 'https://m.blog.naver.com/gokansai/223816029878' }
+    ];
+
+    let activeBlogCat = 'all';
+
+    function renderBlogList() {
+      const container = document.getElementById('blogList');
+      const items = activeBlogCat === 'all'
+        ? KOBE_BLOG_POSTS
+        : KOBE_BLOG_POSTS.filter(p => p.cat === activeBlogCat);
+      container.innerHTML = items.map(p => `
+        <a class="blog-item" href="${p.url}" target="_blank" rel="noopener noreferrer">
+          <div>
+            <span class="blog-item-cat">${p.label}</span>
+            <div class="blog-item-title">${p.title}</div>
+          </div>
+          <span style="font-size:0.8rem;color:#047857;font-weight:700;white-space:nowrap;">보기 ↗</span>
+        </a>
+      `).join('');
+    }
+
+    document.getElementById('blogFilterRow').addEventListener('click', e => {
+      const btn = e.target.closest('.blog-filter-btn');
+      if (!btn) return;
+      activeBlogCat = btn.dataset.bcat;
+      document.querySelectorAll('.blog-filter-btn').forEach(b => b.classList.toggle('active', b.dataset.bcat === activeBlogCat));
+      renderBlogList();
+    });
+
+    window.toggleBlogModal = function(open) {
+      if (open) renderBlogList();
+      document.getElementById('blogModal').classList.toggle('open', open);
+    };
+
+    window.toggleTaxModal = function(open) {
+      document.getElementById('taxModal').classList.toggle('open', open);
+    };
+
+    renderSidebar();
+  </script>
+</body>
+</html>
