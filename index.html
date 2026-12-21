@@ -725,6 +725,69 @@
       cursor: pointer;
     }
 
+    .locate-btn {
+      position: absolute;
+      top: 82px;
+      left: 10px;
+      z-index: 501;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .locate-btn.tracking {
+      background: #2563eb;
+      color: #fff;
+      border-color: #1d4ed8;
+    }
+
+    .gmap-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .gmap-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-decoration: none;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #1e293b;
+      transition: all 0.12s ease;
+    }
+
+    .gmap-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .gmap-btn.dir {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+
+    .gmap-btn.sv {
+      background: #fefce8;
+      border-color: #fde047;
+      color: #854d0e;
+    }
+
     .custom-pin {
       display: flex;
       align-items: center;
@@ -801,7 +864,7 @@
 <body>
   <header>
     <div class="title-area">
-      <h1>🐼 팬더&amp;미어켓의 고베여행(2027) <span class="version-badge">v1.3 · 12.21 12:42 업데이트</span></h1>
+      <h1>🐼 팬더&amp;미어켓의 고베여행(2027) <span class="version-badge">v1.4 · 12.21 12:46 업데이트</span></h1>
       <div class="subtitle">2027.02.27(토) 14:30 고베공항 도착 ~ 03.03(수) 11:10 고베공항 출국</div>
     </div>
     <div class="hotel-pills">
@@ -843,6 +906,7 @@
     <aside class="sidebar" id="sidebar"></aside>
     <main class="map-wrapper">
       <div id="map"></div>
+      <button class="locate-btn" id="locateBtn" onclick="toggleMyLocation()">📍 내 위치</button>
       <button class="legend-toggle-btn" id="legendToggleBtn" onclick="toggleLegend()">🗺️ 범례 보기</button>
       <div class="map-legend" id="mapLegend">
         <div class="legend-row"><span>🏨</span> 숙소 (2곳) · <span>🍽️</span> 지역주민 맛집</div>
@@ -1587,11 +1651,18 @@
 
         const marker = L.marker([stop.lat, stop.lng], { icon }).addTo(layerGroup);
         const imgUrl = STOP_IMAGES[stop.id] || '';
+        const tMode = (TRANSIT_INFO[stop.id] && TRANSIT_INFO[stop.id].mode.includes('도보')) ? 'walking' : 'transit';
+        const dirUrl = `https://www.google.com/maps/dir/?api=1&destination=${stop.lat},${stop.lng}&travelmode=${tMode}`;
+        const svUrl = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${stop.lat},${stop.lng}`;
         marker.bindPopup(`
           ${imgUrl ? `<img class="popup-img" src="${imgUrl}" alt="${stop.name}" onerror="this.style.display='none'" />` : ''}
           <div class="popup-title">${dayObj.day}일차 #${idx + 1} · ${stop.name}</div>
           <div class="popup-meta">${stop.time} | ${stop.cost} | ${stop.tag}</div>
           <div class="popup-desc">${stop.desc}</div>
+          <div class="gmap-actions">
+            <a class="gmap-btn dir" href="${dirUrl}" target="_blank" rel="noopener noreferrer">🧭 구글 길찾기</a>
+            <a class="gmap-btn sv" href="${svUrl}" target="_blank" rel="noopener noreferrer">👀 로드뷰</a>
+          </div>
         `);
 
         marker.on('click', () => {
@@ -1695,12 +1766,16 @@
           <div class="stop-list">
             ${filteredStops.map((stop, idx) => {
               const t = activeCat === 'all' ? TRANSIT_INFO[stop.id] : null;
+              const tMode = (TRANSIT_INFO[stop.id] && TRANSIT_INFO[stop.id].mode.includes('도보')) ? 'walking' : 'transit';
+              const dirUrl = `https://www.google.com/maps/dir/?api=1&destination=${stop.lat},${stop.lng}&travelmode=${tMode}`;
+              const svUrl = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${stop.lat},${stop.lng}`;
               const transitHtml = t ? `
                 <div class="transit-step">
                   <div class="transit-pill">
                     <span class="transit-mode">${t.mode}</span>
                     <span>· ${t.time}</span>
                     <span class="transit-fare">${t.fare}</span>
+                    <a class="gmap-btn dir" href="${dirUrl}" target="_blank" rel="noopener noreferrer" style="padding:1px 6px;font-size:0.68rem;">🧭 길찾기</a>
                   </div>
                 </div>` : '';
               return `
@@ -1716,6 +1791,10 @@
                   <div class="stop-badges">
                     <span class="cost-tag">💴 ${stop.cost}</span>
                     <span class="stop-tag ${stop.isFood ? 'food-tag' : ''}">${stop.tag}</span>
+                  </div>
+                  <div class="gmap-actions" onclick="event.stopPropagation()">
+                    <a class="gmap-btn dir" href="${dirUrl}" target="_blank" rel="noopener noreferrer">🧭 구글 길찾기</a>
+                    <a class="gmap-btn sv" href="${svUrl}" target="_blank" rel="noopener noreferrer">👀 로드뷰</a>
                   </div>
                 </div>
                 ${STOP_IMAGES[stop.id] ? `<img class="stop-thumb" src="${STOP_IMAGES[stop.id]}" alt="${stop.name}" loading="lazy" onerror="this.style.display='none'" />` : ''}
@@ -1854,6 +1933,72 @@
       document.getElementById('taxModal').classList.toggle('open', open);
     };
 
+    let geoWatchId = null;
+    let userLocMarker = null;
+    let userAccCircle = null;
+
+    window.toggleMyLocation = function() {
+      const btn = document.getElementById('locateBtn');
+      if (!navigator.geolocation) {
+        alert('이 브라우저에서는 위치 정보(GPS)를 지원하지 않습니다.');
+        return;
+      }
+
+      if (geoWatchId !== null) {
+        navigator.geolocation.clearWatch(geoWatchId);
+        geoWatchId = null;
+        if (userLocMarker) { map.removeLayer(userLocMarker); userLocMarker = null; }
+        if (userAccCircle) { map.removeLayer(userAccCircle); userAccCircle = null; }
+        btn.classList.remove('tracking');
+        btn.textContent = '📍 내 위치';
+        return;
+      }
+
+      btn.classList.add('tracking');
+      btn.textContent = '📍 위치 추적 중...';
+      let centeredOnce = false;
+
+      geoWatchId = navigator.geolocation.watchPosition(
+        pos => {
+          const { latitude, longitude, accuracy } = pos.coords;
+          const latlng = [latitude, longitude];
+          if (!userLocMarker) {
+            userAccCircle = L.circle(latlng, {
+              radius: accuracy,
+              color: '#2563eb',
+              fillColor: '#3b82f6',
+              fillOpacity: 0.15,
+              weight: 1
+            }).addTo(map);
+            userLocMarker = L.circleMarker(latlng, {
+              radius: 8,
+              color: '#ffffff',
+              weight: 3,
+              fillColor: '#2563eb',
+              fillOpacity: 1
+            }).addTo(map).bindPopup('<b>📍 현재 내 위치</b><br/>오차 약 ' + Math.round(accuracy) + 'm');
+          } else {
+            userLocMarker.setLatLng(latlng);
+            userAccCircle.setLatLng(latlng).setRadius(accuracy);
+          }
+
+          btn.textContent = '📍 내 위치 ON';
+          if (!centeredOnce) {
+            centeredOnce = true;
+            map.flyTo(latlng, 15, { duration: 0.7 });
+            userLocMarker.openPopup();
+          }
+        },
+        err => {
+          btn.classList.remove('tracking');
+          btn.textContent = '📍 내 위치';
+          geoWatchId = null;
+          alert('위치 정보를 가져올 수 없습니다. 스마트폰의 위치 권한(GPS)을 허용해 주세요.');
+        },
+        { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+      );
+    };
+
     window.toggleLegend = function() {
       const legend = document.getElementById('mapLegend');
       const btn = document.getElementById('legendToggleBtn');
@@ -1943,6 +2088,72 @@
 
     window.toggleTaxModal = function(open) {
       document.getElementById('taxModal').classList.toggle('open', open);
+    };
+
+    let geoWatchId = null;
+    let userLocMarker = null;
+    let userAccCircle = null;
+
+    window.toggleMyLocation = function() {
+      const btn = document.getElementById('locateBtn');
+      if (!navigator.geolocation) {
+        alert('이 브라우저에서는 위치 정보(GPS)를 지원하지 않습니다.');
+        return;
+      }
+
+      if (geoWatchId !== null) {
+        navigator.geolocation.clearWatch(geoWatchId);
+        geoWatchId = null;
+        if (userLocMarker) { map.removeLayer(userLocMarker); userLocMarker = null; }
+        if (userAccCircle) { map.removeLayer(userAccCircle); userAccCircle = null; }
+        btn.classList.remove('tracking');
+        btn.textContent = '📍 내 위치';
+        return;
+      }
+
+      btn.classList.add('tracking');
+      btn.textContent = '📍 위치 추적 중...';
+      let centeredOnce = false;
+
+      geoWatchId = navigator.geolocation.watchPosition(
+        pos => {
+          const { latitude, longitude, accuracy } = pos.coords;
+          const latlng = [latitude, longitude];
+          if (!userLocMarker) {
+            userAccCircle = L.circle(latlng, {
+              radius: accuracy,
+              color: '#2563eb',
+              fillColor: '#3b82f6',
+              fillOpacity: 0.15,
+              weight: 1
+            }).addTo(map);
+            userLocMarker = L.circleMarker(latlng, {
+              radius: 8,
+              color: '#ffffff',
+              weight: 3,
+              fillColor: '#2563eb',
+              fillOpacity: 1
+            }).addTo(map).bindPopup('<b>📍 현재 내 위치</b><br/>오차 약 ' + Math.round(accuracy) + 'm');
+          } else {
+            userLocMarker.setLatLng(latlng);
+            userAccCircle.setLatLng(latlng).setRadius(accuracy);
+          }
+
+          btn.textContent = '📍 내 위치 ON';
+          if (!centeredOnce) {
+            centeredOnce = true;
+            map.flyTo(latlng, 15, { duration: 0.7 });
+            userLocMarker.openPopup();
+          }
+        },
+        err => {
+          btn.classList.remove('tracking');
+          btn.textContent = '📍 내 위치';
+          geoWatchId = null;
+          alert('위치 정보를 가져올 수 없습니다. 스마트폰의 위치 권한(GPS)을 허용해 주세요.');
+        },
+        { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+      );
     };
 
     window.toggleLegend = function() {
