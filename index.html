@@ -731,9 +731,31 @@
 
     @media (max-width: 900px) {
       body { height: auto; overflow: auto; }
+      header { padding: 10px 14px; }
+      .day-tabs, .cat-tabs { padding: 6px 14px; }
       .main-container { flex-direction: column-reverse; }
-      .map-wrapper { height: 48vh; min-height: 320px; position: sticky; top: 0; z-index: 5; }
-      .sidebar { width: 100%; border-right: none; border-top: 1px solid var(--border); overflow-y: visible; }
+      .map-wrapper {
+        flex: none;
+        width: 100%;
+        height: 44vh;
+        min-height: 300px;
+        position: sticky;
+        top: 0;
+        z-index: 5;
+      }
+      #map {
+        width: 100%;
+        height: 44vh;
+        min-height: 300px;
+      }
+      .map-legend {
+        font-size: 0.66rem;
+        padding: 6px 9px;
+        bottom: 8px;
+        right: 8px;
+        max-width: 215px;
+      }
+      .sidebar { width: 100%; border-right: none; border-top: 1px solid var(--border); overflow-y: visible; padding: 12px; }
     }
   </style>
 </head>
@@ -1792,6 +1814,9 @@
       document.getElementById('taxModal').classList.toggle('open', open);
     };
 
+    window.addEventListener('resize', () => map.invalidateSize());
+    setTimeout(() => map.invalidateSize(), 250);
+
     renderSidebar();
       updateMapLayers();
     }
@@ -1872,6 +1897,9 @@
     window.toggleTaxModal = function(open) {
       document.getElementById('taxModal').classList.toggle('open', open);
     };
+
+    window.addEventListener('resize', () => map.invalidateSize());
+    setTimeout(() => map.invalidateSize(), 250);
 
     renderSidebar();
   </script>
