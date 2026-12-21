@@ -144,6 +144,69 @@
       background: #d1fae5;
     }
 
+    .transit-modal-pill {
+      font-size: 0.78rem;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1d4ed8;
+      border-radius: 999px;
+      padding: 5px 12px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .transit-modal-pill:hover {
+      background: #dbeafe;
+    }
+
+    .timetable-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .timetable-grid { grid-template-columns: 1fr; }
+    }
+
+    .tt-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+      font-size: 0.78rem;
+    }
+
+    .tt-card h4 {
+      font-size: 0.83rem;
+      margin-bottom: 6px;
+      color: #0f172a;
+    }
+
+    .tt-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .tt-row:last-child { border-bottom: none; }
+
+    .line-badge {
+      display: inline-block;
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin-right: 4px;
+    }
+
     .blog-filter-row {
       display: flex;
       flex-wrap: wrap;
@@ -900,7 +963,7 @@
           <path d="M29.5 30.2 Q32 32.2 34.5 30.2" fill="none" stroke="#5c3d28" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
         팬더&amp;미어켓의 고베여행(2027)
-        <span class="version-badge">v1.6 · 12.21 13:22 업데이트</span>
+        <span class="version-badge">v1.7 · 12.21 14:40 업데이트</span>
       </h1>
       <div class="subtitle">2027.02.27(토) 14:30 고베공항 도착 ~ 03.03(수) 11:10 고베공항 출국</div>
     </div>
@@ -916,6 +979,9 @@
       </button>
       <button class="blog-pill" onclick="toggleBlogModal(true)">
         📚 고베 블로그 글 모음
+      </button>
+      <button class="transit-modal-pill" onclick="toggleTransitModal(true)">
+        🚌 셔틀·노선·시간표
       </button>
     </div>
   </header>
@@ -1015,6 +1081,59 @@
     </div>
   </div>
 
+  <div class="tax-modal-backdrop" id="transitModal" onclick="if(event.target===this) toggleTransitModal(false)">
+    <div class="tax-modal" style="max-width:650px;">
+      <div class="tax-modal-header">
+        <h2>🚌 호텔 셔틀 시간표 &amp; 고베 지하철·전철 노선표</h2>
+        <button class="tax-close" onclick="toggleTransitModal(false)">✕</button>
+      </div>
+
+      <div class="tax-box tax-alert">
+        <h3>🏨 메리켄 파크 오리엔탈 호텔 무료 셔틀버스 (소요 약 20분 · 정원 19명)</h3>
+        <ul>
+          <li><strong>산노미야 승차장:</strong> <strong>민트 고베(ミント神戸) 1층 버스터미널 8번 승강장</strong><br/>(JR 산노미야역 동쪽 개찰구 → 오른쪽 → 대각선 왼쪽 민트고베 1층 진입 후 오른쪽 20m 지점. <em>오쿠라 호텔과 공동 승강장이니 버스 표지판 확인!</em>)</li>
+        </ul>
+        <div class="timetable-grid">
+          <div class="tt-card">
+            <h4>📍 산노미야(민트고베 8번) → 호텔</h4>
+            <div class="tt-row"><strong>08시</strong><span>10 · 30 · 50</span></div>
+            <div class="tt-row"><strong>09~10시</strong><span>30 · 50</span></div>
+            <div class="tt-row"><strong>11~19시</strong><span>10 · 30 · 50 (20분 간격)</span></div>
+            <div class="tt-row"><strong>20~22시</strong><span>30 · 50 (막차 22:50)</span></div>
+          </div>
+          <div class="tt-card">
+            <h4>🏨 호텔 현관 → 산노미야역</h4>
+            <div class="tt-row"><strong>08시</strong><span>00 · 20 · 50</span></div>
+            <div class="tt-row"><strong>09시</strong><span>10 · 50</span></div>
+            <div class="tt-row"><strong>10~19시</strong><span>10 · 30 · 50 (20분 간격)</span></div>
+            <div class="tt-row"><strong>20~21시</strong><span>10 · 50</span></div>
+            <div class="tt-row"><strong>22시</strong><span>10 · 40 (막차 22:40)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tax-box">
+        <h3>🚇 고베 핵심 노선 &amp; 배차 시간표 (ICOCA · Suica 사용 가능)</h3>
+        <ul>
+          <li><span class="line-badge" style="background:#0284c7;">포트라이너</span> <strong>고베공항 ↔ 산노미야 (18분 · ¥340)</strong><br/>낮 10분 간격 / 출퇴근 4~7분 간격 (산노미야발 05:40~24:00, 공항발 05:20~23:45)</li>
+          <li><span class="line-badge" style="background:#16a34a;">지하철 S선</span> <strong>세이신·야마테선: 산노미야 ↔ 신코베 (2분 · ¥210)</strong><br/>배차 5~8분 간격. 4일차 <em>다케나카 목수 박물관·누노비키 허브원</em> 이동 시 이용!</li>
+          <li><span class="line-badge" style="background:#2563eb;">지하철 K선</span> <strong>카이간선: 산노미야·하나도케이마에 ↔ 구 거류지 ↔ 하버랜드 (¥210)</strong><br/>배차 7.5~10분 간격. 항구·하버랜드·구 거류지 지하 이동 시 편리합니다.</li>
+          <li><span class="line-badge" style="background:#ea580c;">한신전철</span> <strong>고베 산노미야 ↔ 이와야(효고미술관) ↔ 우오자키(나다 사케)</strong><br/>배차 5~10분 간격. 우오자키까지 약 15분(¥240), 이와야역까지 약 4분(¥150).</li>
+          <li><span class="line-badge" style="background:#d97706;">아리마 버스</span> <strong>산노미야 ↔ 아리마 온천 직행버스 (약 35분 · 편도 ¥780)</strong><br/>산노미야 버스터미널 출발, 낮/주말 약 30분 간격 운행.</li>
+        </ul>
+      </div>
+
+      <div class="tax-box" style="margin-bottom:0;">
+        <h3>🗺️ 한눈에 보는 노선 흐름</h3>
+        <div style="font-size:0.78rem;line-height:1.7;color:#334155;">
+          • <strong>공항 이동:</strong> 고베공항 ──(포트라이너 18분)──▶ 산노미야 ──(셔틀 20분/택시 10분)──▶ 메리켄 파크<br/>
+          • <strong>시내 동서:</strong> 하버랜드(고베역) ──(JR·한신 4분)──▶ 모토마치 ──(2분)──▶ 산노미야 ──(4분)──▶ 이와야(미술관) ──(10분)──▶ 우오자키(사케)<br/>
+          • <strong>북부·온천:</strong> 산노미야 ──(지하철 2분)──▶ 신코베(허브원) / 산노미야 ──(버스 35분)──▶ 아리마 온천
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
     const DAY_COLORS = {
@@ -1073,7 +1192,7 @@
             costYen: 0,
             cat: 'transport',
             tag: '숙소 체크인 (2박)',
-            desc: '산노미야역(민트 고베 1층) 무료 셔틀버스 또는 택시(약 ¥1,000)로 이동해 체크인합니다.'
+            desc: '민트고베 1층 8번 승강장에서 무료 셔틀(매시 10·30·50분, 약 20분) 또는 택시(약 ¥1,000)로 이동해 체크인합니다 (상단 🚌 시간표 참고).'
           },
           {
             id: 'd1-2b',
@@ -1957,6 +2076,10 @@
       document.getElementById('taxModal').classList.toggle('open', open);
     };
 
+    window.toggleTransitModal = function(open) {
+      document.getElementById('transitModal').classList.toggle('open', open);
+    };
+
     let geoWatchId = null;
     let userLocMarker = null;
     let userAccCircle = null;
@@ -2112,6 +2235,10 @@
 
     window.toggleTaxModal = function(open) {
       document.getElementById('taxModal').classList.toggle('open', open);
+    };
+
+    window.toggleTransitModal = function(open) {
+      document.getElementById('transitModal').classList.toggle('open', open);
     };
 
     let geoWatchId = null;
