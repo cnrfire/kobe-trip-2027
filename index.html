@@ -963,7 +963,7 @@
           <path d="M29.5 30.2 Q32 32.2 34.5 30.2" fill="none" stroke="#5c3d28" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
         팬더&amp;미어켓의 고베여행(2027)
-        <span class="version-badge">v1.7 · 12.21 14:40 업데이트</span>
+        <span class="version-badge">v1.8 · 12.27 14:48 업데이트</span>
       </h1>
       <div class="subtitle">2027.02.27(토) 14:30 고베공항 도착 ~ 03.03(수) 11:10 고베공항 출국</div>
     </div>
@@ -1856,7 +1856,7 @@
         else if (s.cat === 'transport') transportYen += y;
         else activityYen += y;
       }));
-      const krwTotal = Math.round((totalYen * 9.5) / 1000) * 1000;
+      const krwTotal = Math.round((totalYen * 8.5) / 1000) * 1000;
 
       const summary = document.createElement('div');
       summary.className = 'budget-summary';
@@ -1865,7 +1865,7 @@
           <div class="budget-title">💰 ${activeDay === 'all' ? '4박 5일' : activeDay + '일차'} 1인 현지 예상 비용</div>
           <div class="budget-total">약 ¥${totalYen.toLocaleString()}</div>
         </div>
-        <div class="budget-krw">원화 약 ₩${krwTotal.toLocaleString()} (100엔=950원 기준 · 항공/숙소/개인쇼핑 제외)</div>
+        <div class="budget-krw">원화 약 ₩${krwTotal.toLocaleString()} (100엔=850원 기준 · 항공/숙소/개인쇼핑 제외)</div>
         <div class="budget-grid">
           <div class="budget-cell"><span>🍽️ 식비·카페</span><strong>¥${foodYen.toLocaleString()}</strong></div>
           <div class="budget-cell"><span>🚃 교통·로프웨이</span><strong>¥${transportYen.toLocaleString()}</strong></div>
